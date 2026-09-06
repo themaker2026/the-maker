@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { Resend } from 'resend'
 
 export async function POST(req) {
   try {
@@ -44,31 +45,37 @@ export async function POST(req) {
 
     if (dbError) throw dbError
 
-    // Send Email to Owner using Resend directly
-    const resend = new (require('resend').Resend)(process.env.RESEND_API_KEY)
-    
-    const { error: emailError } = await resend.emails.send({
-      from: 'info@themaker-tm.com',
-      to: 'info@themaker-tm.com',
-      subject: `New Inquiry from ${name.trim()}`,
-      html: `
-        <h2>New Contact Inquiry</h2>
-        <p><strong>Name:</strong> ${name.trim()}</p>
-        <p><strong>Email:</strong> ${email.trim()}</p>
-        <p><strong>Phone:</strong> ${phone?.trim() || 'N/A'}</p>
-        <p><strong>Country:</strong> ${country?.trim() || 'N/A'}</p>
-        <p><strong>Company:</strong> ${company?.trim() || 'N/A'}</p>
-        <p><strong>Product Interest:</strong> ${product_interest?.trim() || 'N/A'}</p>
-        <hr />
-        <p><strong>Message:</strong></p>
-        <p style="white-space: pre-wrap">${message.trim()}</p>
-      `
-    })
+    // Send Email to Owner using Resend
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const resend = new Resend(process.env.RESEND_API_KEY)
+        const recipientEmail = process.env.OWNER_EMAIL || 'info@themaker-tm.com'
+        const senderEmail = process.env.RESEND_FROM_EMAIL || 'info@themaker-tm.com'
+        
+        const { error: emailError } = await resend.emails.send({
+          from: senderEmail,
+          to: recipientEmail,
+          subject: `New Inquiry from ${name.trim()}`,
+          html: `
+            <h2>New Contact Inquiry</h2>
+            <p><strong>Name:</strong> ${name.trim()}</p>
+            <p><strong>Email:</strong> ${email.trim()}</p>
+            <p><strong>Phone:</strong> ${phone?.trim() || 'N/A'}</p>
+            <p><strong>Country:</strong> ${country?.trim() || 'N/A'}</p>
+            <p><strong>Company:</strong> ${company?.trim() || 'N/A'}</p>
+            <p><strong>Product Interest:</strong> ${product_interest?.trim() || 'N/A'}</p>
+            <hr />
+            <p><strong>Message:</strong></p>
+            <p style="white-space: pre-wrap">${message.trim()}</p>
+          `
+        })
 
-    if (emailError) {
-      console.error('Resend email error:', emailError)
-      // We still return success:true so the user sees the confirmation card,
-      // since their data is already saved to the database.
+        if (emailError) {
+          console.error('Resend email error:', emailError)
+        }
+      } catch (emailErr) {
+        console.error('Resend execution error:', emailErr)
+      }
     }
 
     return Response.json({ success: true })

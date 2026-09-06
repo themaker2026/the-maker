@@ -54,23 +54,21 @@ export default function ProductForm({ product = null }) {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
-    setForm((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }))
-
-    if (name === 'name' && !isEdit) {
-      setForm((prev) => ({
+    setForm((prev) => {
+      const next = {
         ...prev,
-        name: value,
-        slug: value
+        [name]: type === 'checkbox' ? checked : value,
+      }
+      if (name === 'name' && !isEdit) {
+        next.slug = value
           .toLowerCase()
           .replace(/[^a-z0-9\s-]/g, '')
           .replace(/\s+/g, '-')
           .replace(/-+/g, '-')
-          .trim(),
-      }))
-    }
+          .trim()
+      }
+      return next
+    })
   }
 
   const showToast = (message, type = 'success') => {

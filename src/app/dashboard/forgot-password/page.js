@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <>
             <p className={s.login_sub}>
-              Enter your email and we'll send you a reset link.
+              Enter your email and we&apos;ll send you a reset link.
             </p>
             <form className={s.login_form} onSubmit={handleSubmit}>
               {error && <p className={s.login_error}>{error}</p>}

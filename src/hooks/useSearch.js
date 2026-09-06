@@ -24,20 +24,29 @@ export function useSearch() {
       try {
         const trimmed = searchQuery.trim();
 
-        const [productsRes, categoriesRes] = await Promise.all([
-          supabase
+        const categoriesPromise = supabase
+          .from("categories")
+          .select("id, name, slug")
+          .ilike("name", `%${trimmed}%`)
+          .limit(3);
+
+        let productsRes = await supabase
+          .from("products")
+          .select("id, name, slug, category_id, images")
+          .textSearch("fts", trimmed, { type: "websearch" })
+          .eq("is_active", true)
+          .limit(5);
+
+        if (productsRes.error) {
+          productsRes = await supabase
             .from("products")
             .select("id, name, slug, category_id, images")
-            .textSearch("fts", trimmed, { type: "websearch" })
-            .eq("is_active", true)
-            .limit(5),
-
-          supabase
-            .from("categories")
-            .select("id, name, slug")
             .ilike("name", `%${trimmed}%`)
-            .limit(3),
-        ]);
+            .eq("is_active", true)
+            .limit(5);
+        }
+
+        const categoriesRes = await categoriesPromise;
 
         const results = [];
 

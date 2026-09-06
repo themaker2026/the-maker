@@ -10,12 +10,10 @@ function BellModel({ scrollRotation, scrollY }) {
   const groupRef = useRef();
   const constantRotRef = useRef(0);
   
-  const [isMobile, setIsMobile] = useState(
-    typeof window !== "undefined" ? window.innerWidth < 900 : false
-  );
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    setIsMobile(window.innerWidth < 900);
     const handleResize = () => setIsMobile(window.innerWidth < 900);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -89,12 +87,10 @@ export default function BellCanvas() {
   const containerRef = useRef(null);
   const isInView = useInView(containerRef);
 
-  const [isMobile, setIsMobile] = useState(
-    typeof window !== "undefined" ? window.innerWidth < 900 : false
-  );
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    setIsMobile(window.innerWidth < 900);
     const handleResize = () => setIsMobile(window.innerWidth < 900);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);

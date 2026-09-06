@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { Resend } from 'resend'
 
 export async function POST(req) {
   try {
@@ -28,22 +29,30 @@ export async function POST(req) {
       throw dbError
     }
 
-    // Notify owner via Resend directly
-    const resend = new (require('resend').Resend)(process.env.RESEND_API_KEY)
-    
-    const { error: emailError } = await resend.emails.send({
-      from: 'info@themaker-tm.com',
-      to: 'info@themaker-tm.com',
-      subject: `New Newsletter Subscriber!`,
-      html: `
-        <h2>New Subscriber</h2>
-        <p>A new user has subscribed to the newsletter:</p>
-        <p><strong>Email:</strong> ${email.trim()}</p>
-      `
-    })
+    // Notify owner via Resend
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const resend = new Resend(process.env.RESEND_API_KEY)
+        const recipientEmail = process.env.OWNER_EMAIL || 'info@themaker-tm.com'
+        const senderEmail = process.env.RESEND_FROM_EMAIL || 'info@themaker-tm.com'
 
-    if (emailError) {
-      console.error('Resend subscribe email error:', emailError)
+        const { error: emailError } = await resend.emails.send({
+          from: senderEmail,
+          to: recipientEmail,
+          subject: `New Newsletter Subscriber!`,
+          html: `
+            <h2>New Subscriber</h2>
+            <p>A new user has subscribed to the newsletter:</p>
+            <p><strong>Email:</strong> ${email.trim()}</p>
+          `
+        })
+
+        if (emailError) {
+          console.error('Resend subscribe email error:', emailError)
+        }
+      } catch (emailErr) {
+        console.error('Resend execution error:', emailErr)
+      }
     }
 
     return Response.json({ success: true })

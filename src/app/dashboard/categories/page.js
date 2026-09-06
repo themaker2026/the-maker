@@ -72,9 +72,9 @@ export default function CategoriesPage() {
       for (const product of products) {
         if (product.images && product.images.length > 0) {
           for (const url of product.images) {
-            const match = url.match(/\/public\/product-images\/(.+)$/)
+            const match = url.match(/\/product-images\/(.+)$/)
             if (match && match[1]) {
-              pathsToDelete.push(match[1])
+              pathsToDelete.push(match[1].split('?')[0])
             }
           }
         }

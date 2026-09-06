@@ -69,6 +69,7 @@ const fadeUp = {
 
 export default function ContactSection() {
   const searchParams = useSearchParams()
+  const productName = searchParams.get('name')
 
   const [form, setForm] = useState({
     name: '',
@@ -76,23 +77,13 @@ export default function ContactSection() {
     phone: '',
     country: '',
     company: '',
-    product_interest: '',
+    product_interest: productName ? decodeURIComponent(productName) : '',
     message: '',
   })
 
   const [status, setStatus]   = useState('idle')
   const [error, setError]     = useState('')
   const [submitted, setSubmitted] = useState(false)
-
-  useEffect(() => {
-    const productName = searchParams.get('name')
-    if (productName) {
-      setForm((prev) => ({
-        ...prev,
-        product_interest: decodeURIComponent(productName),
-      }))
-    }
-  }, [searchParams])
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -214,7 +205,7 @@ export default function ContactSection() {
                 </div>
                 <h2 className={s.success_title}>Message Sent!</h2>
                 <p className={s.success_body}>
-                  Thank you for reaching out. We've received your message
+                  Thank you for reaching out. We&apos;ve received your message
                   and will get back to you within 24 hours.
                 </p>
                 <div className={s.success_actions}>

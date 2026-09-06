@@ -35,7 +35,7 @@ const SOCIALS = [
   },
   {
     label: 'Facebook',
-    href: 'https://www.facebook.com/themaker',
+    href: 'https://www.facebook.com/share/1CEyotm6Cn/',
     icon: (
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
         <path
@@ -48,7 +48,7 @@ const SOCIALS = [
   },
   {
     label: 'Instagram',
-    href: 'https://www.instagram.com/themaker',
+    href: 'https://www.instagram.com/the_maker_tm1?igsi=MWs3cm1hb2lhOWN3dA==',
     icon: (
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
         <rect x="2" y="2" width="20" height="20" rx="5"

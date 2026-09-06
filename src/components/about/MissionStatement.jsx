@@ -7,8 +7,8 @@ export default function MissionStatement() {
       <div className={s.mission_inner}>
         <p className={s.mission_eyebrow}>Our Mission</p>
         <blockquote className={s.mission_quote}>
-          "To carry the craftsmanship of Moradabad to every corner
-          of the world — one piece at a time."
+          &ldquo;To carry the craftsmanship of Moradabad to every corner
+          of the world — one piece at a time.&rdquo;
         </blockquote>
         <p className={s.mission_attr}>— The Maker, Est. 2023</p>
         <Link href="/contact" className={s.mission_cta}>

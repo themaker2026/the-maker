@@ -8,7 +8,7 @@ export async function proxy(request) {
     return NextResponse.next()
   }
 
-  const response = NextResponse.next({
+  let response = NextResponse.next({
     request: { headers: request.headers },
   })
 
@@ -21,10 +21,15 @@ export async function proxy(request) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
+          cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
-            response.cookies.set(name, value, options)
+          )
+          response = NextResponse.next({
+            request,
           })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          )
         },
       },
     }

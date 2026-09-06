@@ -28,8 +28,8 @@ export default function HomePage() {
       availableLanguage: ['English', 'Hindi'],
     },
     sameAs: [
-      'https://www.facebook.com/themaker',
-      'https://www.instagram.com/themaker',
+      'https://www.facebook.com/share/1CEyotm6Cn/',
+      'https://www.instagram.com/the_maker_tm1?igsi=MWs3cm1hb2lhOWN3dA==',
       'https://www.linkedin.com/company/themaker',
     ],
   }

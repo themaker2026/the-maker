@@ -69,7 +69,7 @@ export default async function DashboardPage() {
 
         {!recentInquiries?.length ? (
           <div className={s.empty_state}>
-            <p className={s.empty_state_body}>No inquiries yet — they'll appear here when buyers contact you.</p>
+            <p className={s.empty_state_body}>No inquiries yet — they&apos;ll appear here when buyers contact you.</p>
           </div>
         ) : (
           <div>

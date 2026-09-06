@@ -152,7 +152,9 @@ export default function InquiriesPage() {
                     </button>
                   )}
                   <a
-                    href={`mailto:${inq.email}?subject=Re: Your enquiry about ${inq.product_name || 'our products'} — The Maker`}
+                    href={inq.email ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(inq.email)}` : 'https://mail.google.com/mail/?view=cm&fs=1'}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className={s.btn_secondary}
                     style={{ fontSize: '12px', padding: '6px 12px' }}
                   >

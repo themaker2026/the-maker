@@ -68,14 +68,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <head>
-        <style dangerouslySetInnerHTML={{ __html: `
-          :root {
-            --font-playfair-display: ${playfairDisplay.style.fontFamily};
-          }
-        `}} />
-      </head>
+    <html lang="en" className={playfairDisplay.variable}>
       <body className={playfairDisplay.className}>
         <Navbar />
         <main>{children}</main>

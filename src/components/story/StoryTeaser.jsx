@@ -67,9 +67,9 @@ export default function StoryTeaser() {
 
           <motion.p className={s.body} variants={fadeUp}>
             Moradabad has been{' '}
-            <span className={s.highlight}>India's brass capital</span>{' '}
+            <span className={s.highlight}>India&apos;s brass capital</span>{' '}
             for over four centuries — home to the craftsmen whose work
-            fills the world's finest markets. The Maker was built in 2023
+            fills the world&apos;s finest markets. The Maker was built in 2023
             to connect those artisans directly with global buyers, cutting
             out the middlemen and bringing you authentic craft at honest prices.
           </motion.p>

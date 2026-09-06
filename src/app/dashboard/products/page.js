@@ -30,6 +30,27 @@ export default function DashboardProductsPage() {
   useEffect(() => { fetchProducts() }, [])
 
   const handleDelete = async (id, name) => {
+    if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return
+
+    const { data: targetProduct } = await supabase
+      .from('products')
+      .select('images')
+      .eq('id', id)
+      .single()
+
+    if (targetProduct?.images?.length) {
+      const pathsToDelete = []
+      for (const url of targetProduct.images) {
+        const match = url.match(/\/product-images\/(.+)$/)
+        if (match && match[1]) {
+          pathsToDelete.push(match[1].split('?')[0])
+        }
+      }
+      if (pathsToDelete.length > 0) {
+        await supabase.storage.from('product-images').remove(pathsToDelete)
+      }
+    }
+
     const { error } = await supabase
       .from('products')
       .delete()
