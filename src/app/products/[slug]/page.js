@@ -1,33 +1,17 @@
-import { notFound, redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { cache } from 'react'
+import { notFound } from 'next/navigation'
+import { createPublicClient } from '@/lib/supabase/public'
 import ProductDetail from '@/components/product/ProductDetail'
+import { jsonLd, pageMetadata } from '@/lib/seo'
 
-export async function generateMetadata({ params }) {
-  const { slug } = await params
-  const supabase = await createClient()
-  const { data: product } = await supabase
-    .from('products')
-    .select('name, description')
-    .eq('slug', slug)
-    .single()
+// Each product page is cached and rebuilt at most once a minute
+export const revalidate = 60
+export const generateStaticParams = () => []
 
-  if (!product) {
-    return { title: 'Product Not Found — The Maker' }
-  }
-
-  return {
-    title: `${product.name} — The Maker`,
-    description:
-      product.description ||
-      `${product.name} — handcrafted brass product from Moradabad, India. Export enquiries welcome.`,
-  }
-}
-
-export default async function ProductPage({ params }) {
-  const { slug } = await params
-  const supabase = await createClient()
-
-  const { data: product, error } = await supabase
+// Shared by generateMetadata and the page. Returns null for a product that does not exist;
+// a database error throws, so it is never mistaken for a removed product.
+const getProduct = cache(async (slug) => {
+  const { data, error } = await createPublicClient()
     .from('products')
     .select(`
       id, name, slug, description,
@@ -37,11 +21,38 @@ export default async function ProductPage({ params }) {
       categories ( id, name, slug )
     `)
     .eq('slug', slug)
-    .single()
+    .maybeSingle()
 
-  if (error || !product || !product.is_active) {
-    redirect('/products')
-  }
+  if (error) throw error
+  return data?.is_active ? data : null
+})
+
+const fallbackDescription = (name) =>
+  `${name} — handcrafted brass product from Moradabad, India. Export enquiries welcome.`
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params
+  const product = await getProduct(slug)
+
+  if (!product) return { title: 'Product Not Found' }
+
+  const description = (product.description || fallbackDescription(product.name)).replace(/\s+/g, ' ')
+
+  return pageMetadata({
+    title: product.name,
+    description: description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description,
+    path: `/products/${product.slug}`,
+    image: product.images?.[0],
+  })
+}
+
+export default async function ProductPage({ params }) {
+  const { slug } = await params
+  const product = await getProduct(slug)
+
+  if (!product) notFound()
+
+  const supabase = createPublicClient()
 
   // Fetch related products in parallel
   const { data: related } = await supabase
@@ -81,21 +92,13 @@ export default async function ProductPage({ params }) {
       },
     },
     material: product.material || 'Brass',
-    offers: {
-      '@type': 'Offer',
-      availability: 'https://schema.org/InStock',
-      seller: {
-        '@type': 'Organization',
-        name: 'The Maker',
-      },
-    },
   }
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={jsonLd(schema)}
       />
       <ProductDetail product={product} related={relatedMapped} />
     </>

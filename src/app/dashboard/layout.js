@@ -4,7 +4,8 @@ import Sidebar from '@/components/dashboard/Sidebar'
 import s from './dashboard.module.css'
 
 export const metadata = {
-  title: 'Dashboard — The Maker',
+  title: 'Dashboard',
+  robots: { index: false, follow: false },
 }
 
 export default async function DashboardLayout({ children }) {

@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
+import { track } from '@/lib/analytics'
 import s from './Contact.module.css'
 
 const STEPS = [
@@ -67,10 +67,7 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
 }
 
-export default function ContactSection() {
-  const searchParams = useSearchParams()
-  const productName = searchParams.get('name')
-
+export default function ContactSection({ productName }) {
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -110,6 +107,7 @@ export default function ContactSection() {
         return
       }
 
+      track('generate_lead')
       setStatus('success')
       setSubmitted(true)
     } catch {

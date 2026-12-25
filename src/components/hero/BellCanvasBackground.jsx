@@ -2,7 +2,7 @@
 
 import { Suspense, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useGLTF, Environment } from '@react-three/drei'
+import { useGLTF, Environment, Lightformer } from '@react-three/drei'
 
 function BellModel() {
   const { scene } = useGLTF('/models/bell.glb')
@@ -32,6 +32,19 @@ function BellModel() {
         rotation={[-0.1, 0, 0]}
       />
     </group>
+  )
+}
+
+// Soft studio reflections for the brass, generated in the browser instead of downloading an HDR file
+function StudioEnvironment() {
+  return (
+    <Environment resolution={256}>
+      <color attach="background" args={['#6b6b6b']} />
+      <Lightformer intensity={2.5} position={[0, 4, -1]} rotation-x={Math.PI / 2} scale={[8, 6, 1]} />
+      <Lightformer intensity={1.8} position={[-4, 1, 2]} rotation-y={Math.PI / 2} scale={[5, 2, 1]} />
+      <Lightformer intensity={1.2} position={[4, 0, 1]} rotation-y={-Math.PI / 2} scale={[5, 3, 1]} />
+      <Lightformer intensity={0.8} position={[1, 2, 5]} scale={[4, 1.5, 1]} />
+    </Environment>
   )
 }
 
@@ -70,7 +83,7 @@ export default function BellCanvasBackground() {
       <Lights />
       <Suspense fallback={null}>
         <BellModel />
-        <Environment preset="studio" />
+        <StudioEnvironment />
       </Suspense>
     </Canvas>
   )

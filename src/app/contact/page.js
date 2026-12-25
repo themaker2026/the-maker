@@ -1,20 +1,22 @@
-import { Suspense } from 'react'
 import ContactHero from '@/components/contact/ContactHero'
 import ContactSection from '@/components/contact/ContactSection'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata = {
-  title: 'Contact — The Maker',
+export const metadata = pageMetadata({
+  title: 'Contact',
   description:
     'Get in touch with The Maker. Send us an enquiry for brass bells, key rings, and handicrafts. We respond within 24 hours.',
-}
+  path: '/contact',
+})
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }) {
+  // Set by the "Enquire" buttons on products
+  const { name } = await searchParams
+
   return (
     <>
       <ContactHero />
-      <Suspense fallback={<div style={{ padding: '96px', textAlign: 'center' }}>Loading contact form...</div>}>
-        <ContactSection />
-      </Suspense>
+      <ContactSection productName={Array.isArray(name) ? name[0] : name} />
     </>
   )
 }

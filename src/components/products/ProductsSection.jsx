@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
-import { createClient } from '@/lib/supabase/client'
 import ProductCard from './ProductCard'
 import s from './ProductsSection.module.css'
 
@@ -64,60 +63,11 @@ const stagger = {
   show: { transition: { staggerChildren: 0.1 } },
 }
 
-export default function ProductsSection() {
-  const supabase = createClient()
-  const [products, setProducts]     = useState([])
-  const [counts, setCounts]         = useState({})
-  const [loading, setLoading]       = useState(true)
+export default function ProductsSection({ products, counts }) {
   const [activeDot, setActiveDot]   = useState(0)
   const scrollRef                   = useRef(null)
 
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 })
-
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true)
-
-      // Featured products — is_featured = true, limit 4
-      const { data: featuredData } = await supabase
-        .from('products')
-        .select(`
-          id, name, slug, images,
-          categories ( name )
-        `)
-        .eq('is_active', true)
-        .eq('is_featured', true)
-        .order('created_at', { ascending: false })
-        .limit(4)
-
-      // Category counts
-      const { data: countData } = await supabase
-        .from('products')
-        .select('category_id, categories ( slug )')
-        .eq('is_active', true)
-
-      if (featuredData) {
-        const mapped = featuredData.map((p) => ({
-          ...p,
-          category_name: p.categories?.name || '',
-        }))
-        setProducts(mapped)
-      }
-
-      if (countData) {
-        const countMap = {}
-        countData.forEach((row) => {
-          const slug = row.categories?.slug
-          if (slug) countMap[slug] = (countMap[slug] || 0) + 1
-        })
-        setCounts(countMap)
-      }
-
-      setLoading(false)
-    }
-
-    fetchData()
-  }, [])
 
   // Scroll dot sync
   useEffect(() => {
@@ -233,13 +183,7 @@ export default function ProductsSection() {
         </div>
 
         {/* Desktop grid */}
-        {loading ? (
-          <div className={s.products_grid}>
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className={`${s.skeleton} ${s.skeleton_card}`} />
-            ))}
-          </div>
-        ) : products.length > 0 ? (
+        {products.length > 0 ? (
           <motion.div
             className={s.products_grid}
             variants={stagger}
@@ -262,23 +206,15 @@ export default function ProductsSection() {
 
         {/* Mobile horizontal scroll */}
         <div className={s.products_scroll} ref={scrollRef}>
-          {loading
-            ? [1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className={`${s.skeleton} ${s.scroll_card}`}
-                  style={{ height: 280 }}
-                />
-              ))
-            : products.map((product) => (
-                <div key={product.id} className={s.scroll_card}>
-                  <ProductCard product={product} />
-                </div>
-              ))}
+          {products.map((product) => (
+            <div key={product.id} className={s.scroll_card}>
+              <ProductCard product={product} />
+            </div>
+          ))}
         </div>
 
         {/* Scroll dots — mobile only */}
-        {!loading && products.length > 0 && (
+        {products.length > 0 && (
           <div className={s.scroll_dots}>
             {products.map((_, i) => (
               <div

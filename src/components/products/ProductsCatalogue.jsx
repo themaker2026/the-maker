@@ -1,156 +1,64 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useState } from 'react'
+import Link, { useLinkStatus } from 'next/link'
+import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
+import { fetchProductPage, PAGE_SIZE } from '@/lib/products'
 import ProductCard from './ProductCard'
 import s from './Products.module.css'
 
-const PAGE_SIZE = 8
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
+const productsUrl = (category, query) => {
+  const params = new URLSearchParams()
+  if (category) params.set('category', category)
+  if (query) params.set('q', query)
+  return `/products${params.size ? `?${params}` : ''}`
 }
 
-function SkeletonCard() {
-  return (
-    <div className={s.skeleton_card}>
-      <div className={s.skeleton_image} />
-      <div className={s.skeleton_body}>
-        <div className={s.skeleton_line} />
-        <div className={`${s.skeleton_line} ${s.skeleton_line_short}`} />
-        <div className={s.skeleton_btn} />
-      </div>
-    </div>
-  )
+// Shows that a tapped filter is loading
+function PillLabel({ children }) {
+  const { pending } = useLinkStatus()
+  return <span style={{ opacity: pending ? 0.5 : 1 }}>{children}</span>
 }
 
-export default function ProductsCatalogue() {
-  const searchParams = useSearchParams()
-  const router       = useRouter()
-  const supabase     = createClient()
+export default function ProductsCatalogue({
+  categories,
+  activeCategory,
+  searchQuery,
+  initialProducts,
+  total,
+}) {
+  const router = useRouter()
+  const view = productsUrl(activeCategory, searchQuery)
 
-  const [products, setProducts]       = useState([])
-  const [loading, setLoading]         = useState(true)
+  // Products added by "Load More" belong to one filter view only
+  const [more, setMore] = useState({ view, items: [] })
   const [loadingMore, setLoadingMore] = useState(false)
-  const [total, setTotal]             = useState(0)
-  const [offset, setOffset]           = useState(0)
+  const products = more.view === view ? [...initialProducts, ...more.items] : initialProducts
+  const hasMore = products.length < total
 
-  // The URL is the single source of truth, so links and searches made while
-  // already on this page update the list.
-  const activeCategory = searchParams.get('category') || null
-  const searchQuery    = searchParams.get('q') || ''
+  const handleClearSearch = () => {
+    router.replace(productsUrl(activeCategory, ''), { scroll: false })
+  }
 
-  const [categories, setCategories] = useState([{ label: 'All', slug: null }])
-
-  useEffect(() => {
-    async function fetchCategories() {
-      const { data } = await supabase.from('categories').select('name, slug').order('name')
-      if (data) {
-        setCategories([
-          { label: 'All', slug: null },
-          ...data.map((c) => ({ label: c.name, slug: c.slug }))
-        ])
-      }
-    }
-    fetchCategories()
-  }, [supabase])
-
-  const fetchProducts = useCallback(async ({
-    category,
-    query,
-    currentOffset,
-    append = false,
-  }) => {
-    if (!append) setLoading(true)
-    else setLoadingMore(true)
-
+  const handleLoadMore = async () => {
+    setLoadingMore(true)
     try {
-      let q = supabase
-        .from('products')
-        .select(`
-          id, name, slug, images,
-          categories ( name, slug )
-        `, { count: 'exact' })
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .range(currentOffset, currentOffset + PAGE_SIZE - 1)
-
-      if (category) {
-        const { data: catData } = await supabase
-          .from('categories')
-          .select('id')
-          .eq('slug', category)
-          .single()
-
-        if (catData) q = q.eq('category_id', catData.id)
-      }
-
-      if (query && query.trim()) {
-        q = q.textSearch('fts', query.trim(), { type: 'websearch' })
-      }
-
-      const { data, count, error } = await q
-      if (error) throw error
-
-      const mapped = (data || []).map((p) => ({
-        ...p,
-        category_name: p.categories?.name || '',
-      }))
-
-      setProducts((prev) => append ? [...prev, ...mapped] : mapped)
-      setTotal(count || 0)
+      const page = await fetchProductPage(createClient(), {
+        category: activeCategory,
+        query: searchQuery,
+        offset: products.length,
+      })
+      setMore({ view, items: [...products.slice(initialProducts.length), ...page.products] })
     } catch (err) {
       console.error('Fetch products error:', err)
     } finally {
-      setLoading(false)
       setLoadingMore(false)
     }
-  }, [supabase])
-
-  // Initial + filter change fetch
-  useEffect(() => {
-    setOffset(0)
-    fetchProducts({
-      category: activeCategory,
-      query: searchQuery,
-      currentOffset: 0,
-      append: false,
-    })
-  }, [activeCategory, searchQuery, fetchProducts])
-
-  const handleCategoryClick = (slug) => {
-    // If clicking the already active (non-All) category, reset it to null (All)
-    const newSlug = slug === activeCategory ? null : slug
-
-    const params = new URLSearchParams()
-    if (newSlug) params.set('category', newSlug)
-    if (searchQuery) params.set('q', searchQuery)
-    router.replace(`/products${params.toString() ? `?${params}` : ''}`,
-      { scroll: false })
   }
 
-  const handleClearSearch = () => {
-    const params = new URLSearchParams()
-    if (activeCategory) params.set('category', activeCategory)
-    router.replace(`/products${params.toString() ? `?${params}` : ''}`,
-      { scroll: false })
-  }
-
-  const handleLoadMore = () => {
-    const newOffset = offset + PAGE_SIZE
-    setOffset(newOffset)
-    fetchProducts({
-      category: activeCategory,
-      query: searchQuery,
-      currentOffset: newOffset,
-      append: true,
-    })
-  }
-
-  const hasMore = products.length < total
+  const pills = [{ name: 'All', slug: null }, ...categories]
 
   return (
     <section className={s.catalogue}>
@@ -170,7 +78,7 @@ export default function ProductsCatalogue() {
                 Search results for{' '}
                 <span>&ldquo;{searchQuery}&rdquo;</span>
                 {' '}·{' '}
-                {loading ? '...' : `${total} product${total !== 1 ? 's' : ''} found`}
+                {`${total} product${total !== 1 ? 's' : ''} found`}
               </p>
               <button
                 className={s.search_clear}
@@ -187,27 +95,30 @@ export default function ProductsCatalogue() {
           <div className={s.filter_hint_mobile}>&larr; swipe to filter &rarr;</div>
           <div className={s.filter_bar_inner}>
             <div className={s.filter_pills}>
-              {categories.map((cat) => {
+              {pills.map((cat) => {
                 const isActive = cat.slug === activeCategory ||
                   (cat.slug === null && !activeCategory)
                 return (
-                  <button
-                    key={cat.label}
+                  <Link
+                    key={cat.name}
+                    // Clicking the active category again goes back to All
+                    href={productsUrl(isActive ? null : cat.slug, searchQuery)}
                     className={`${s.pill} ${isActive ? s.pill_active : ''}`}
-                    onClick={() => handleCategoryClick(cat.slug)}
+                    replace
+                    scroll={false}
                   >
-                    {cat.label}
+                    <PillLabel>{cat.name}</PillLabel>
                     {isActive && cat.slug && (
                       <span className={s.pill_clear}>×</span>
                     )}
-                  </button>
+                  </Link>
                 )
               })}
             </div>
 
             <div className={s.filter_right}>
               <span className={s.result_count}>
-                {loading ? '...' : `${total} product${total !== 1 ? 's' : ''}`}
+                {`${total} product${total !== 1 ? 's' : ''}`}
               </span>
               <span className={s.filter_divider}>|</span>
               <button className={s.sort_btn}>
@@ -218,13 +129,7 @@ export default function ProductsCatalogue() {
         </div>
 
         {/* Grid */}
-        {loading ? (
-          <div className={s.grid}>
-            {Array.from({ length: PAGE_SIZE }).map((_, i) => (
-              <SkeletonCard key={i} />
-            ))}
-          </div>
-        ) : products.length === 0 ? (
+        {products.length === 0 ? (
           <div className={s.grid}>
             <div className={s.empty}>
               <div className={s.empty_icon}>
@@ -258,24 +163,15 @@ export default function ProductsCatalogue() {
             </div>
           </div>
         ) : (
-          <motion.div
-            className={s.grid}
-            initial="hidden"
-            animate="show"
-            variants={{
-              show: { transition: { staggerChildren: 0.06 } },
-            }}
-          >
-            {products.map((product) => (
-              <motion.div key={product.id} variants={fadeUp}>
-                <ProductCard product={product} />
-              </motion.div>
+          <div className={s.grid}>
+            {products.map((product, i) => (
+              <ProductCard key={product.id} product={product} eager={i < 4} />
             ))}
-          </motion.div>
+          </div>
         )}
 
         {/* Bottom section */}
-        {!loading && products.length > 0 && (
+        {products.length > 0 && (
           <div className={s.catalogue_footer}>
             {hasMore && (
               <button
@@ -293,7 +189,7 @@ export default function ProductsCatalogue() {
               </div>
             ) : (
               <div className={s.info_text}>
-                Showing {products.length} of {total} result{total !== 1 ? 's' : ''} {activeCategory ? `in ${categories.find(c => c.slug === activeCategory)?.label || 'Category'}` : `for "${searchQuery}"`}
+                Showing {products.length} of {total} result{total !== 1 ? 's' : ''} {activeCategory ? `in ${categories.find(c => c.slug === activeCategory)?.name || 'Category'}` : `for "${searchQuery}"`}
               </div>
             )}
           </div>

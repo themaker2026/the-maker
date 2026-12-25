@@ -2,6 +2,9 @@ import { Playfair_Display } from 'next/font/google'
 import './globals.css'
 import Navbar from '@/components/navbar/Navbar'
 import Footer from '@/components/footer/Footer'
+import Analytics from '@/components/analytics/Analytics'
+import WhatsAppButton from '@/components/analytics/WhatsAppButton'
+import { SITE_URL } from '@/lib/site'
 
 const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
@@ -11,7 +14,7 @@ const playfairDisplay = Playfair_Display({
 })
 
 export const metadata = {
-  metadataBase: new URL('https://themaker-tm.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'The Maker — Premium Brass Handicrafts from Moradabad',
     template: '%s — The Maker',
@@ -33,7 +36,6 @@ export const metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://themaker-tm.com',
     siteName: 'The Maker',
     title: 'The Maker — Premium Brass Handicrafts from Moradabad',
     description:
@@ -73,6 +75,8 @@ export default function RootLayout({ children }) {
         <Navbar />
         <main>{children}</main>
         <Footer />
+        <WhatsAppButton />
+        <Analytics />
       </body>
     </html>
   )

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import s from './ProductCard.module.css'
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, eager = false }) {
   const router = useRouter()
 
   const handleEnquire = (e) => {
@@ -28,6 +28,7 @@ export default function ProductCard({ product }) {
             src={product.images[0]}
             alt={product.name}
             fill
+            loading={eager ? 'eager' : 'lazy'}
             className={s.image}
             sizes="(max-width: 768px) 50vw, 25vw"
             unoptimized={process.env.NODE_ENV === 'development'}
