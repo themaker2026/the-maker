@@ -49,7 +49,7 @@
     font-weight: 500;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--color-teal);
+    color: var(--color-teal-text);
     display: flex;
     align-items: center;
     gap: 10px;

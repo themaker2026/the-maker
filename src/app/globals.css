@@ -8,6 +8,10 @@
   --color-panel: #CBE0E0;
   --color-teal: #007677;
   --color-teal-light: #E1F5EE;
+  /* Readable shades for small text */
+  --color-teal-text: #005859;
+  --color-teal-on-dark: #12a5a6;
+  --color-text-muted: #56605e;
   --color-sage: #BFC6C4;
   --color-charcoal: #000000;
   --color-white: #ffffff;

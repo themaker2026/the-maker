@@ -34,7 +34,7 @@
 }
 
 .more a {
-  color: var(--color-teal);
+  color: var(--color-teal-text);
   text-decoration: underline;
 }
 

@@ -272,7 +272,7 @@
     justify-content: center;
     gap: 8px;
     background: #25D366;
-    color: #fff;
+    color: #06301a;
     font-family: var(--font-body);
     font-size: 13px;
     font-weight: 500;
@@ -350,14 +350,14 @@
 }
 
 .share_btn_whatsapp {
-    color: #25D366;
+    color: #0d7a38;
     border-color: #25D366;
     text-decoration: none;
 }
 
 .share_btn_whatsapp:hover {
     background: #f0fdf4;
-    color: #25D366;
+    color: #0d7a38;
     border-color: #25D366;
 }
 
@@ -409,7 +409,7 @@
     font-family: var(--font-body);
     font-size: 13px;
     font-weight: 500;
-    color: var(--color-teal);
+    color: var(--color-teal-text);
     text-decoration: none;
     display: flex;
     align-items: center;
