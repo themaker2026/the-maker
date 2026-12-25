@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { escapeHtml } from '@/lib/escapeHtml'
 import { Resend } from 'resend'
 
 export async function POST(req) {
@@ -52,21 +53,29 @@ export async function POST(req) {
         const recipientEmail = process.env.OWNER_EMAIL || 'info@themaker-tm.com'
         const senderEmail = process.env.RESEND_FROM_EMAIL || 'info@themaker-tm.com'
         
+        // Only offer a reply address Resend will accept: a bad one would
+        // reject the whole notification and lose the lead.
+        const replyTo = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email.trim())
+          ? email.trim()
+          : undefined
+        const field = (value) => escapeHtml(value?.trim() || 'N/A')
+
         const { error: emailError } = await resend.emails.send({
           from: senderEmail,
           to: recipientEmail,
+          replyTo,
           subject: `New Inquiry from ${name.trim()}`,
           html: `
             <h2>New Contact Inquiry</h2>
-            <p><strong>Name:</strong> ${name.trim()}</p>
-            <p><strong>Email:</strong> ${email.trim()}</p>
-            <p><strong>Phone:</strong> ${phone?.trim() || 'N/A'}</p>
-            <p><strong>Country:</strong> ${country?.trim() || 'N/A'}</p>
-            <p><strong>Company:</strong> ${company?.trim() || 'N/A'}</p>
-            <p><strong>Product Interest:</strong> ${product_interest?.trim() || 'N/A'}</p>
+            <p><strong>Name:</strong> ${field(name)}</p>
+            <p><strong>Email:</strong> ${field(email)}</p>
+            <p><strong>Phone:</strong> ${field(phone)}</p>
+            <p><strong>Country:</strong> ${field(country)}</p>
+            <p><strong>Company:</strong> ${field(company)}</p>
+            <p><strong>Product Interest:</strong> ${field(product_interest)}</p>
             <hr />
             <p><strong>Message:</strong></p>
-            <p style="white-space: pre-wrap">${message.trim()}</p>
+            <p style="white-space: pre-wrap">${field(message)}</p>
           `
         })
 

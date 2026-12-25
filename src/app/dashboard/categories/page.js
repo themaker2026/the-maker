@@ -60,40 +60,23 @@ export default function CategoriesPage() {
   }
 
   const handleDelete = async (catId, catName) => {
-    if (!window.confirm(`Are you sure you want to delete "${catName}"? This will also delete all associated products and their images.`)) return
-
-    const { data: products } = await supabase
+    // Never delete products as a side effect of deleting a category
+    const { count, error: countError } = await supabase
       .from('products')
-      .select('id, images')
+      .select('id', { count: 'exact', head: true })
       .eq('category_id', catId)
 
-    if (products && products.length > 0) {
-      const pathsToDelete = []
-      for (const product of products) {
-        if (product.images && product.images.length > 0) {
-          for (const url of product.images) {
-            const match = url.match(/\/product-images\/(.+)$/)
-            if (match && match[1]) {
-              pathsToDelete.push(match[1].split('?')[0])
-            }
-          }
-        }
-      }
-
-      if (pathsToDelete.length > 0) {
-        await supabase.storage.from('product-images').remove(pathsToDelete)
-      }
-
-      const { error: productsError } = await supabase
-        .from('products')
-        .delete()
-        .eq('category_id', catId)
-
-      if (productsError) {
-        showToast('Failed to delete associated products.', 'error')
-        return
-      }
+    if (countError || count === null) {
+      showToast('Could not check this category. Nothing was deleted.', 'error')
+      return
     }
+
+    if (count > 0) {
+      showToast(`"${catName}" has ${count} product${count !== 1 ? 's' : ''}. Move or delete ${count !== 1 ? 'them' : 'it'} first.`, 'error')
+      return
+    }
+
+    if (!window.confirm(`Are you sure you want to delete "${catName}"?`)) return
 
     const { error: categoryError } = await supabase
       .from('categories')
@@ -106,7 +89,7 @@ export default function CategoriesPage() {
     }
 
     setCategories((prev) => prev.filter((c) => c.id !== catId))
-    showToast(`Category "${catName}" and associated products deleted.`)
+    showToast(`Category "${catName}" deleted.`)
   }
 
   return (

@@ -77,7 +77,7 @@ export default function ContactSection() {
     phone: '',
     country: '',
     company: '',
-    product_interest: productName ? decodeURIComponent(productName) : '',
+    product_interest: productName || '',
     message: '',
   })
 

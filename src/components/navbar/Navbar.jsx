@@ -86,6 +86,8 @@ export default function Navbar() {
       handleSubmit(e)
       router.push(`/products?q=${encodeURIComponent(query.trim())}`)
       setSearchFocused(false)
+      // The pathname does not change when already on /products
+      setMobileOpen(false)
       inputRef.current?.blur()
     }
   }

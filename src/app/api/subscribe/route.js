@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { escapeHtml } from '@/lib/escapeHtml'
 import { Resend } from 'resend'
 
 export async function POST(req) {
@@ -43,7 +44,7 @@ export async function POST(req) {
           html: `
             <h2>New Subscriber</h2>
             <p>A new user has subscribed to the newsletter:</p>
-            <p><strong>Email:</strong> ${email.trim()}</p>
+            <p><strong>Email:</strong> ${escapeHtml(email.trim())}</p>
           `
         })
 

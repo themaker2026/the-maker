@@ -38,11 +38,10 @@ export default function ProductsCatalogue() {
   const [total, setTotal]             = useState(0)
   const [offset, setOffset]           = useState(0)
 
-  const urlCategory = searchParams.get('category')
-  const urlQuery    = searchParams.get('q')
-
-  const [activeCategory, setActiveCategory] = useState(urlCategory || null)
-  const [searchQuery, setSearchQuery]       = useState(urlQuery || '')
+  // The URL is the single source of truth, so links and searches made while
+  // already on this page update the list.
+  const activeCategory = searchParams.get('category') || null
+  const searchQuery    = searchParams.get('q') || ''
 
   const [categories, setCategories] = useState([{ label: 'All', slug: null }])
 
@@ -122,17 +121,10 @@ export default function ProductsCatalogue() {
     })
   }, [activeCategory, searchQuery, fetchProducts])
 
-  // Sync URL params on mount
-  useEffect(() => {
-    if (urlCategory) setActiveCategory(urlCategory)
-    if (urlQuery)    setSearchQuery(urlQuery)
-  }, [])
-
   const handleCategoryClick = (slug) => {
     // If clicking the already active (non-All) category, reset it to null (All)
     const newSlug = slug === activeCategory ? null : slug
 
-    setActiveCategory(newSlug)
     const params = new URLSearchParams()
     if (newSlug) params.set('category', newSlug)
     if (searchQuery) params.set('q', searchQuery)
@@ -141,7 +133,6 @@ export default function ProductsCatalogue() {
   }
 
   const handleClearSearch = () => {
-    setSearchQuery('')
     const params = new URLSearchParams()
     if (activeCategory) params.set('category', activeCategory)
     router.replace(`/products${params.toString() ? `?${params}` : ''}`,
@@ -260,11 +251,7 @@ export default function ProductsCatalogue() {
               </p>
               <button
                 className={s.empty_btn}
-                onClick={() => {
-                  setActiveCategory(null)
-                  setSearchQuery('')
-                  router.replace('/products', { scroll: false })
-                }}
+                onClick={() => router.replace('/products', { scroll: false })}
               >
                 View All Products
               </button>
