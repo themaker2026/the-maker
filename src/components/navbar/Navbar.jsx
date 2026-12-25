@@ -141,7 +141,7 @@ export default function Navbar() {
               width={40} 
               height={40} 
               className={s.logo_image} 
-              priority
+              loading="eager"
             />
             <div>The <span>Maker</span></div>
           </Link>

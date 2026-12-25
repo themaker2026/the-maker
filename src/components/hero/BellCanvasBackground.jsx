@@ -72,9 +72,11 @@ function Lights() {
   )
 }
 
-export default function BellCanvasBackground() {
+// animate: false stops redrawing while the bell is scrolled out of view
+export default function BellCanvasBackground({ animate = true }) {
   return (
     <Canvas
+      frameloop={animate ? 'always' : 'demand'}
       camera={{ position: [0, 0.5, 6.5], fov: 40 }}
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: true }}

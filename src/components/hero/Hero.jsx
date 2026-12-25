@@ -35,7 +35,8 @@ export default function Hero() {
           src="/NewHomeBell.webp"
           alt="Three polished brass bells on display stands beside The Maker monogram"
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           className={s.bg_image}
           sizes="100vw"
         />

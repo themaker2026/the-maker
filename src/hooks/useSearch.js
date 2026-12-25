@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { createClient } from "@/lib/supabase/client";
 
 export function useSearch() {
   const [query, setQuery] = useState("");
@@ -9,7 +8,6 @@ export function useSearch() {
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const debounceRef = useRef(null);
-  const supabase = createClient();
 
   const fetchSuggestions = useCallback(
     async (searchQuery) => {
@@ -22,6 +20,9 @@ export function useSearch() {
       setIsLoading(true);
 
       try {
+        // Loaded on the first search, not with every page
+        const { createClient } = await import("@/lib/supabase/client");
+        const supabase = createClient();
         const trimmed = searchQuery.trim();
 
         const categoriesPromise = supabase
@@ -92,7 +93,7 @@ export function useSearch() {
         setIsLoading(false);
       }
     },
-    [supabase],
+    [],
   );
 
   useEffect(() => {

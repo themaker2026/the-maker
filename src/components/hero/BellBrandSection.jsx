@@ -1,5 +1,6 @@
 'use client'
 
+import { useCallback, useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
@@ -14,14 +15,28 @@ const BellCanvasBackground = dynamic(
 )
 
 export default function BellBrandSection() {
-  const { ref, inView } = useInView({ triggerOnce: true, rootMargin: '200px' })
+  const { ref: nearRef, inView: near } = useInView({ triggerOnce: true, rootMargin: '200px' })
+  // The negative margin means "actually visible", not just touching the bottom of the screen
+  const { ref: screenRef, inView: onScreen } = useInView({ rootMargin: '-2px' })
+  const ref = useCallback((node) => { nearRef(node); screenRef(node) }, [nearRef, screenRef])
+
+  // The 3D engine is the heaviest thing on the page, so it waits for a sign that someone is here
+  const [active, setActive] = useState(false)
+  useEffect(() => {
+    const events = ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart']
+    const stop = () => events.forEach((e) => window.removeEventListener(e, start))
+    function start() { setActive(true); stop() }
+    events.forEach((e) => window.addEventListener(e, start, { passive: true }))
+    return stop
+  }, [])
+  const showBell = near && (active || onScreen)
 
   return (
     <section className={s.section} ref={ref}>
 
       {/* 3D bell canvas — full section background */}
       <div className={s.canvas_wrap} aria-hidden="true">
-        {inView && <BellCanvasBackground />}
+        {showBell && <BellCanvasBackground animate={onScreen} />}
       </div>
 
       {/* Teal tint overlay */}

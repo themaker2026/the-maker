@@ -1,15 +1,16 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { createClient } from '@/lib/supabase/client'
 
 export function useCategories() {
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
-  const supabase = createClient()
 
   useEffect(() => {
     async function fetchCategories() {
+      // Loaded on demand so the database library does not delay the first render
+      const { createClient } = await import('@/lib/supabase/client')
+      const supabase = createClient()
       const { data } = await supabase
         .from('categories')
         .select(`
@@ -28,7 +29,13 @@ export function useCategories() {
       setLoading(false)
     }
 
-    fetchCategories()
+    // Safari has no requestIdleCallback
+    if (!window.requestIdleCallback) {
+      const timer = setTimeout(fetchCategories, 200)
+      return () => clearTimeout(timer)
+    }
+    const idle = window.requestIdleCallback(fetchCategories, { timeout: 2000 })
+    return () => window.cancelIdleCallback(idle)
   }, [])
 
   return { categories, loading }

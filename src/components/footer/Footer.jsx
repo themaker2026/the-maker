@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Link from 'next/link'
+import { useInView } from 'react-intersection-observer'
 import s from './Footer.module.css'
 import { EMAIL_PATTERN } from '@/lib/formGuard'
 
@@ -69,6 +70,8 @@ const SOCIALS = [
 ]
 
 export default function Footer() {
+  // The Google Maps embed is large, so it is only fetched when the footer is about to be seen
+  const { ref: mapRef, inView: mapNear } = useInView({ triggerOnce: true, rootMargin: '300px' })
   const [email, setEmail]     = useState('')
   const [status, setStatus]   = useState('idle')
   const [message, setMessage] = useState('')
@@ -295,7 +298,8 @@ export default function Footer() {
             </div>
 
             {/* Google Maps embed */}
-            <div className={s.map_wrap}>
+            <div className={s.map_wrap} ref={mapRef}>
+              {mapNear ? (
               <iframe
                 className={s.map_iframe}
                 src="https://maps.google.com/maps?q=Lal+Masjid+Road,+Gulzarimal+Sarai,+Moradabad,+Uttar+Pradesh+244001&t=&z=15&ie=UTF8&iwloc=&output=embed"
@@ -304,6 +308,9 @@ export default function Footer() {
                 referrerPolicy="no-referrer-when-downgrade"
                 title="The Maker — Moradabad, India"
               />
+              ) : (
+                <div className={s.map_iframe} />
+              )}
               <a
                 href="https://maps.google.com/?q=Lal+Masjid+Road,+Gulzarimal+Sarai,+Moradabad,+Uttar+Pradesh+244001"
                 target="_blank"

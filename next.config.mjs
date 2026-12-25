@@ -18,6 +18,8 @@ const nextConfig = {
     ]
   },
   images: {
+    // Keep resized pictures for a week instead of 4 hours; uploads always get new file names
+    minimumCacheTTL: 604800,
     remotePatterns: [
       {
         protocol: 'https',

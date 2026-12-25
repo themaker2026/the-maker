@@ -104,8 +104,8 @@ export default function ProductDetail({ product, related }) {
                 fill
                 className={s.main_image}
                 sizes="(max-width: 900px) 100vw, 50vw"
-                priority
                 loading="eager"
+                fetchPriority="high"
                 unoptimized={process.env.NODE_ENV === 'development'}
               />
             ) : (
@@ -137,7 +137,6 @@ export default function ProductDetail({ product, related }) {
                     fill
                     style={{ objectFit: 'cover' }}
                     sizes="80px"
-                    priority
                     loading="eager"
                     unoptimized={process.env.NODE_ENV === 'development'}
                   />
