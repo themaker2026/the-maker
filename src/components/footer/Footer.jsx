@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Link from 'next/link'
 import s from './Footer.module.css'
 
@@ -66,6 +66,7 @@ export default function Footer() {
   const [email, setEmail]     = useState('')
   const [status, setStatus]   = useState('idle')
   const [message, setMessage] = useState('')
+  const honeypot = useRef(null)
 
   const handleSubscribe = async (e) => {
     e.preventDefault()
@@ -78,7 +79,7 @@ export default function Footer() {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, hp_check: honeypot.current?.value }),
       })
 
       const data = await res.json()
@@ -140,7 +141,17 @@ export default function Footer() {
               onSubmit={handleSubscribe}
             >
               <input
+                type="text"
+                name="hp_check"
+                ref={honeypot}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }}
+              />
+              <input
                 type="email"
+                maxLength={254}
                 className={s.newsletter_input}
                 placeholder="your@email.com"
                 value={email}

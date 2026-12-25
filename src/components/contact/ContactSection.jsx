@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { track } from '@/lib/analytics'
@@ -81,6 +81,7 @@ export default function ContactSection({ productName }) {
   const [status, setStatus]   = useState('idle')
   const [error, setError]     = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const honeypot = useRef(null)
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -96,7 +97,7 @@ export default function ContactSection({ productName }) {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, hp_check: honeypot.current?.value }),
       })
 
       const data = await res.json()
@@ -230,6 +231,15 @@ export default function ContactSection({ productName }) {
                 </motion.h2>
 
                 <form className={s.form} onSubmit={handleSubmit}>
+                  <input
+                    type="text"
+                    name="hp_check"
+                    ref={honeypot}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }}
+                  />
 
                   {/* Name + Email */}
                   <motion.div className={s.form_row} variants={fadeUp}>
@@ -241,6 +251,7 @@ export default function ContactSection({ productName }) {
                       <input
                         type="text"
                         name="name"
+                        maxLength={100}
                         className={s.field_input}
                         placeholder="John Smith"
                         value={form.name}
@@ -257,6 +268,7 @@ export default function ContactSection({ productName }) {
                       <input
                         type="email"
                         name="email"
+                        maxLength={254}
                         className={s.field_input}
                         placeholder="john@company.com"
                         value={form.email}
@@ -274,6 +286,7 @@ export default function ContactSection({ productName }) {
                       <input
                         type="tel"
                         name="phone"
+                        maxLength={40}
                         className={s.field_input}
                         placeholder="+1 555 000 0000"
                         value={form.phone}
@@ -286,6 +299,7 @@ export default function ContactSection({ productName }) {
                       <input
                         type="text"
                         name="country"
+                        maxLength={60}
                         className={s.field_input}
                         placeholder="United States"
                         value={form.country}
@@ -301,6 +315,7 @@ export default function ContactSection({ productName }) {
                     <input
                       type="text"
                       name="product_interest"
+                      maxLength={200}
                       className={s.field_input}
                       placeholder="e.g. Temple Bell — Large, Elephant Key Ring"
                       value={form.product_interest}
@@ -322,6 +337,7 @@ export default function ContactSection({ productName }) {
                     <input
                       type="text"
                       name="company"
+                      maxLength={150}
                       className={s.field_input}
                       placeholder="Acme Imports Ltd."
                       value={form.company}
@@ -338,6 +354,7 @@ export default function ContactSection({ productName }) {
                     </label>
                     <textarea
                       name="message"
+                      maxLength={5000}
                       className={`${s.field_input} ${s.field_textarea}`}
                       placeholder="Tell us what you're looking for — product types, quantities, delivery destination, or any questions you have."
                       value={form.message}

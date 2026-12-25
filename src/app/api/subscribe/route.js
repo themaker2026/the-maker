@@ -1,15 +1,28 @@
 import { createClient } from '@/lib/supabase/server'
 import { escapeHtml } from '@/lib/escapeHtml'
 import { Resend } from 'resend'
+import { EMAIL_PATTERN, HONEYPOT, LIMITS, rateLimited } from '@/lib/formGuard'
 
 export async function POST(req) {
   try {
-    const { email } = await req.json()
+    const body = await req.json().catch(() => null)
 
-    if (!email || !email.includes('@')) {
+    // Look successful to bots so they do not try another way
+    if (body?.[HONEYPOT]) return Response.json({ success: true })
+
+    const email = typeof body?.email === 'string' ? body.email.trim() : ''
+
+    if (email.length > LIMITS.email || !EMAIL_PATTERN.test(email)) {
       return Response.json(
         { error: 'Please enter a valid email address.' },
         { status: 400 }
+      )
+    }
+
+    if (rateLimited(req, 'subscribe')) {
+      return Response.json(
+        { error: 'Too many attempts. Please try again in a few minutes.' },
+        { status: 429 }
       )
     }
 
@@ -21,12 +34,8 @@ export async function POST(req) {
       .insert({ email })
 
     if (dbError) {
-      if (dbError.code === '23505') {
-        return Response.json(
-          { error: 'This email is already subscribed.' },
-          { status: 409 }
-        )
-      }
+      // Answer as for a new address, so nobody can test who is subscribed
+      if (dbError.code === '23505') return Response.json({ success: true })
       throw dbError
     }
 
@@ -44,7 +53,7 @@ export async function POST(req) {
           html: `
             <h2>New Subscriber</h2>
             <p>A new user has subscribed to the newsletter:</p>
-            <p><strong>Email:</strong> ${escapeHtml(email.trim())}</p>
+            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
           `
         })
 
