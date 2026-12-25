@@ -21,6 +21,8 @@ export default async function sitemap() {
     { url: `${SITE_URL}/about` },
     { url: `${SITE_URL}/contact` },
     { url: `${SITE_URL}/faq` },
+    { url: `${SITE_URL}/trade` },
+    { url: `${SITE_URL}/buying-guide` },
     ...categories.map((slug) => ({ url: `${SITE_URL}/categories/${slug}` })),
     ...products.map((product) => ({
       url: `${SITE_URL}/products/${product.slug}`,

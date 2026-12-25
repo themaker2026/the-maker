@@ -37,3 +37,13 @@
   color: var(--color-teal);
   text-decoration: underline;
 }
+
+.intro {
+  margin-bottom: 24px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.heading {
+  font-size: 18px;
+}

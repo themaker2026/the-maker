@@ -14,6 +14,8 @@ const QUICK_LINKS = [
   { label: 'Contact',     href: '/contact' },
   { label: 'Get a Quote', href: '/contact' },
   { label: 'FAQ',         href: '/faq' },
+  { label: 'Buying Guide', href: '/buying-guide' },
+  { label: 'Trade Partners', href: '/trade' },
 ]
 
 const CATEGORIES = [
