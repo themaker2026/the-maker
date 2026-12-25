@@ -5,15 +5,16 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import ProductCard from './ProductCard'
+import { CATEGORY_DESCRIPTIONS } from '@/lib/categories'
 import s from './ProductsSection.module.css'
 
 const CATEGORIES = [
   {
     slug: 'bells',
     name: 'Bells',
+    anchor: 'Brass Bells',
     subtitle: 'Handcast · 12 sizes · Custom tones',
-    description:
-      'Temple bells, wind chimes, and decorative brass bells — crafted for sound, built for export.',
+    description: CATEGORY_DESCRIPTIONS.bells,
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <ellipse cx="12" cy="15" rx="8" ry="9" stroke="#007677" strokeWidth="1.4"/>
@@ -27,9 +28,9 @@ const CATEGORIES = [
   {
     slug: 'key-rings',
     name: 'Key Rings',
+    anchor: 'Brass Key Rings',
     subtitle: 'Decorative · 30+ designs · Bulk orders',
-    description:
-      'Elephant, mandala, and heritage motif brass key rings — intricate designs made for gifting and retail.',
+    description: CATEGORY_DESCRIPTIONS['key-rings'],
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <circle cx="12" cy="10" r="7" stroke="#007677" strokeWidth="1.4"/>
@@ -41,9 +42,9 @@ const CATEGORIES = [
   {
     slug: 'brass-handicrafts',
     name: 'Brass Handicrafts',
+    anchor: 'Brass Handicrafts',
     subtitle: 'Decorative · Functional · Custom finish',
-    description:
-      'Diyas, figurines, and decorative items — each piece a reflection of traditional Indian craftsmanship.',
+    description: CATEGORY_DESCRIPTIONS['brass-handicrafts'],
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <rect x="4" y="8" width="16" height="12" rx="2" stroke="#007677" strokeWidth="1.4"/>
@@ -99,7 +100,7 @@ export default function ProductsSection({ products, counts }) {
           </motion.div>
 
           <motion.h2 className={s.headline} variants={fadeUp}>
-            Crafted with Intention,
+            Crafted with Intention,{' '}
             <span className={s.headline_italic}>Built for the World.</span>
           </motion.h2>
 
@@ -120,8 +121,9 @@ export default function ProductsSection({ products, counts }) {
           {CATEGORIES.map((cat) => (
             <motion.div key={cat.slug} variants={fadeUp} className={s.cat_card_wrap}>
               <Link
-                href={`/products?category=${cat.slug}`}
+                href={`/categories/${cat.slug}`}
                 className={s.cat_card}
+                aria-label={`Explore ${cat.anchor}`}
               >
                 <div className={s.cat_top}>
                   <div className={s.cat_icon}>{cat.icon}</div>
@@ -135,7 +137,7 @@ export default function ProductsSection({ products, counts }) {
 
                 {/* Mobile full-width CTA */}
                 <span className={s.cat_cta_full}>
-                  Browse {cat.name} →
+                  Explore {cat.anchor} <span aria-hidden="true">→</span>
                 </span>
 
                 <div className={s.cat_footer}>
@@ -148,7 +150,7 @@ export default function ProductsSection({ products, counts }) {
                     products
                   </div>
                   <span className={s.cat_cta}>
-                    Browse {cat.name}
+                    Explore {cat.anchor}
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
                       <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
@@ -167,7 +169,7 @@ export default function ProductsSection({ products, counts }) {
           animate={inView ? 'show' : 'hidden'}
         >
           <Link href="/products" className={s.view_all}>
-            Show All Categories →
+            View Full Catalogue by Category <span aria-hidden="true">→</span>
           </Link>
         </motion.div>
 
@@ -176,9 +178,9 @@ export default function ProductsSection({ products, counts }) {
 
         {/* ── Featured products ── */}
         <div className={s.featured_head}>
-          <h3 className={s.featured_title}>Featured Products</h3>
+          <h2 className={s.featured_title}>Featured Products</h2>
           <Link href="/products" className={s.view_all}>
-            View Full Catalogue →
+            View Full Catalogue <span aria-hidden="true">→</span>
           </Link>
         </div>
 

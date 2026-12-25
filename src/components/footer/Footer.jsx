@@ -3,6 +3,9 @@
 import { useState, useRef } from 'react'
 import Link from 'next/link'
 import s from './Footer.module.css'
+import { EMAIL_PATTERN } from '@/lib/formGuard'
+
+const INVALID_EMAIL = 'Please enter a valid email address.'
 
 const QUICK_LINKS = [
   { label: 'Home',        href: '/' },
@@ -10,12 +13,13 @@ const QUICK_LINKS = [
   { label: 'About',       href: '/about' },
   { label: 'Contact',     href: '/contact' },
   { label: 'Get a Quote', href: '/contact' },
+  { label: 'FAQ',         href: '/faq' },
 ]
 
 const CATEGORIES = [
-  { label: 'Bells',             href: '/products?category=bells' },
-  { label: 'Key Rings',         href: '/products?category=key-rings' },
-  { label: 'Brass Handicrafts', href: '/products?category=brass-handicrafts' },
+  { label: 'Bells',             href: '/categories/bells' },
+  { label: 'Key Rings',         href: '/categories/key-rings' },
+  { label: 'Brass Handicrafts', href: '/categories/brass-handicrafts' },
 ]
 
 const SOCIALS = [
@@ -70,6 +74,11 @@ export default function Footer() {
 
   const handleSubscribe = async (e) => {
     e.preventDefault()
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      setStatus('error')
+      setMessage(INVALID_EMAIL)
+      return
+    }
     if (!email.trim()) return
 
     setStatus('loading')
@@ -139,6 +148,7 @@ export default function Footer() {
             <form
               className={s.newsletter_form}
               onSubmit={handleSubscribe}
+              noValidate
             >
               <input
                 type="text"
@@ -149,13 +159,20 @@ export default function Footer() {
                 aria-hidden="true"
                 style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }}
               />
+              <label htmlFor="newsletter-email" className="visually_hidden">Email subscription</label>
               <input
+                id="newsletter-email"
+                aria-invalid={message === INVALID_EMAIL && status === 'error'}
+                aria-describedby={status === 'error' ? 'newsletter-status' : undefined}
                 type="email"
                 maxLength={254}
                 className={s.newsletter_input}
                 placeholder="your@email.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  if (status === 'error') setStatus('idle')
+                }}
                 disabled={status === 'loading' || status === 'success'}
                 required
               />
@@ -164,25 +181,27 @@ export default function Footer() {
                 className={s.newsletter_btn}
                 disabled={status === 'loading' || status === 'success'}
               >
-                {status === 'loading' ? 'Subscribing...' : 'Subscribe →'}
+                {status === 'loading' ? 'Subscribing...' : <>Subscribe {<span aria-hidden="true">→</span>}</>}
               </button>
 
-              {status === 'success' && (
-                <p className={s.newsletter_success}>
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-                    <path
-                      d="M3 8l4 4 6-6"
-                      stroke="#007677" strokeWidth="1.8"
-                      strokeLinecap="round" strokeLinejoin="round"
-                    />
-                  </svg>
-                  {message}
-                </p>
-              )}
+              <div aria-live="polite">
+                {status === 'success' && (
+                  <p className={s.newsletter_success}>
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                      <path
+                        d="M3 8l4 4 6-6"
+                        stroke="#007677" strokeWidth="1.8"
+                        strokeLinecap="round" strokeLinejoin="round"
+                      />
+                    </svg>
+                    {message}
+                  </p>
+                )}
 
-              {status === 'error' && (
-                <p className={s.newsletter_error}>{message}</p>
-              )}
+                {status === 'error' && (
+                  <p id="newsletter-status" className={s.newsletter_error}>{message}</p>
+                )}
+              </div>
             </form>
           </div>
 
@@ -296,7 +315,7 @@ export default function Footer() {
                   <circle cx="12" cy="10" r="3"
                     stroke="currentColor" strokeWidth="1.5"/>
                 </svg>
-                View on Google Maps ↗
+                View on Google Maps <span aria-hidden="true">↗</span>
               </a>
             </div>
 

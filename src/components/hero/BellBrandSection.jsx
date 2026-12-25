@@ -36,8 +36,12 @@ export default function BellBrandSection() {
         viewport={{ once: true, amount: 0.3 }}
       >
         <h2 className={s.brand_text}>
-          <span className={s.brand_the}>The</span>
+          <span className={s.brand_the}>The</span>{' '}
           <span className={s.brand_maker}>Maker</span>
+          <span className={s.brand_sub}>
+            <span className="visually_hidden">: </span>
+            Premium Brass Handicrafts from Moradabad
+          </span>
         </h2>
         <p className={s.tagline}>
           India &nbsp;·&nbsp; Est. 2023

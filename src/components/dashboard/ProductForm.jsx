@@ -27,6 +27,8 @@ export default function ProductForm({ product = null }) {
     dimensions:  product?.dimensions  || '',
     weight:      product?.weight      || '',
     moq:         product?.moq         || 1,
+    packaging:   product?.packaging   || '',
+    lead_time:   product?.lead_time   || '',
     is_active:   product?.is_active   ?? true,
     is_featured: product?.is_featured ?? false,
   })
@@ -88,6 +90,11 @@ export default function ProductForm({ product = null }) {
       ...form,
       moq: parseInt(form.moq) || 1,
       images: imageUrls,
+    }
+
+    // Leave out empty details, so saving works before their database columns are added
+    for (const key of ['packaging', 'lead_time']) {
+      if (!payload[key] && !(product && key in product)) delete payload[key]
     }
 
     let dbError
@@ -221,6 +228,25 @@ export default function ProductForm({ product = null }) {
                 min="1"
               />
             </div>
+
+            {/* Packaging and lead time */}
+            {[
+              { name: 'packaging', label: 'Packaging', placeholder: 'How pieces are packed' },
+              { name: 'lead_time', label: 'Lead time', placeholder: 'Production time for an order' },
+            ].map((field) => (
+              <div key={field.name} className={s.field}>
+                <label htmlFor={field.name} className={s.field_label}>{field.label}</label>
+                <input
+                  id={field.name}
+                  type="text"
+                  name={field.name}
+                  className={s.field_input}
+                  placeholder={field.placeholder}
+                  value={form[field.name]}
+                  onChange={handleChange}
+                />
+              </div>
+            ))}
 
             {/* Dimensions */}
             <div className={s.field}>

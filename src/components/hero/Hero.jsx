@@ -33,7 +33,7 @@ export default function Hero() {
       <div className={s.bg_image_wrap}>
         <Image
           src="/NewHomeBell.webp"
-          alt="Premium brass bell handcrafted in Moradabad India — The Maker export"
+          alt="Three polished brass bells on display stands beside The Maker monogram"
           fill
           priority
           className={s.bg_image}
@@ -61,29 +61,36 @@ export default function Hero() {
 
           {/* Headline */}
           <motion.h1 className={s.headline} variants={fadeUp}>
-            Brass Crafted
-            <span className={s.headline_italic}>with Purpose.</span>
+            Brass Handicrafts Export —{' '}
+            <span className={s.headline_italic}>Craftsmanship from Moradabad</span>
           </motion.h1>
+
+          <motion.p className={s.tagline} variants={fadeUp}>
+            Brass Crafted with Purpose.
+          </motion.p>
 
           {/* Divider */}
           <motion.div className={s.divider} variants={fadeUp} />
 
           {/* Body */}
           <motion.p className={s.body} variants={fadeUp}>
-            Premium brass handicrafts — bells, key rings, and decorative
-            items — made by skilled artisans and exported to discerning
-            buyers across the world.
+            Premium brass handicrafts—bells, key rings, and decorative
+            items—made by skilled artisans and exported to buyers worldwide.
           </motion.p>
 
           {/* CTAs */}
           <motion.div className={s.cta_row} variants={fadeUp}>
             <Link href="/products" className={s.cta_primary}>
-              Explore Collection
+              Explore the Collection
             </Link>
             <Link href="/contact" className={s.cta_secondary}>
               Get a Quote
             </Link>
           </motion.div>
+
+<p className={s.cta_note}>
+            Get a quote for custom brass goods for your market.
+          </p>
 
           {/* Trust stats */}
           <motion.div className={s.stats} variants={fadeUp}>

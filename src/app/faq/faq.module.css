@@ -1,0 +1,39 @@
+.section {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+
+.title {
+  font-size: clamp(30px, 5vw, 46px);
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.item {
+  background: var(--color-white);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+}
+
+.question {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.answer {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.more {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.more a {
+  color: var(--color-teal);
+  text-decoration: underline;
+}

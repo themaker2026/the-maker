@@ -1,7 +1,9 @@
 import { SITE_NAME, SITE_URL } from './site'
 
-const DEFAULT_TITLE = 'The Maker — Premium Brass Handicrafts from Moradabad'
-const DEFAULT_IMAGE = { url: '/NewHomeBell.webp', width: 1366, height: 768, alt: DEFAULT_TITLE }
+export const DEFAULT_TITLE = 'The Maker - Brass Handicrafts Export from Moradabad, India'
+export const DEFAULT_DESCRIPTION =
+  'Explore premium brass handicrafts from Moradabad, India: bells, key rings & more, expertly crafted and globally exported.'
+const DEFAULT_IMAGE = { url: '/og.jpg', width: 1200, height: 630, alt: DEFAULT_TITLE }
 
 // Next.js replaces (does not merge) openGraph and twitter between layouts and pages,
 // so every page needs the full set.

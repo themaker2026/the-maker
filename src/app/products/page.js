@@ -1,14 +1,15 @@
+import { permanentRedirect } from 'next/navigation'
 import ProductsHero from '@/components/products/ProductsHero'
 import ProductsCatalogue from '@/components/products/ProductsCatalogue'
 import { createPublicClient } from '@/lib/supabase/public'
 import { fetchProductPage } from '@/lib/products'
+import { listCategories } from '@/lib/categories'
 import { pageMetadata } from '@/lib/seo'
 
-// Category and search URLs are views of this one page, so they share its canonical
 export const metadata = pageMetadata({
-  title: 'Products',
+  title: 'Brass Bells, Key Rings & Handicrafts',
   description:
-    'Browse our full catalogue of handcrafted brass bells, key rings, and handicrafts from Moradabad, India.',
+    'Browse handcrafted brass bells, key rings and handicrafts from Moradabad, India, and send an enquiry for wholesale or export orders.',
   path: '/products',
 })
 
@@ -20,11 +21,13 @@ export default async function ProductsPage({ searchParams }) {
   const query = first(params.q) || ''
 
   const supabase = createPublicClient()
-  const [{ data: categories, error }, { products, total }] = await Promise.all([
-    supabase.from('categories').select('name, slug').order('name'),
-    fetchProductPage(supabase, { category, query }),
-  ])
-  if (error) throw error
+  const categories = await listCategories(supabase)
+
+  // Categories have their own pages; keep old links and indexed addresses working
+  const match = category && categories.find((c) => c.slug === category)
+  if (match && !query) permanentRedirect(`/categories/${match.slug}`)
+
+  const { products, total } = await fetchProductPage(supabase, { category, query })
 
   return (
     <>

@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import s from './CategoriesDropdown.module.css'
 
 const CATEGORY_ICONS = {
@@ -40,18 +39,6 @@ function DefaultIcon() {
 }
 
 export default function CategoriesDropdown({ categories, onClose }) {
-  const router = useRouter()
-
-  const handleCategoryClick = (slug) => {
-    onClose()
-    router.push(`/products?category=${slug}`)
-  }
-
-  const handleViewAll = () => {
-    onClose()
-    router.push('/products')
-  }
-
   return (
     <div className={s.panel}>
       <div className={s.inner}>
@@ -59,17 +46,17 @@ export default function CategoriesDropdown({ categories, onClose }) {
         {/* Left editorial panel */}
         <div className={s.left}>
           <div>
-            <h3 className={s.left_heading}>
+            <p className={s.left_heading}>
               Browse by
               <span className={s.left_heading_italic}>Category</span>
-            </h3>
+            </p>
             <p className={s.left_sub}>
               Select a category to explore our handcrafted brass products.
             </p>
           </div>
-          <button className={s.view_all_btn} onClick={handleViewAll}>
-            View all products →
-          </button>
+          <Link href="/products" className={s.view_all_btn} onClick={onClose}>
+            View all products <span aria-hidden="true">→</span>
+          </Link>
         </div>
 
         {/* Divider */}
@@ -78,10 +65,11 @@ export default function CategoriesDropdown({ categories, onClose }) {
         {/* Right — category rows */}
         <div className={s.categories}>
           {categories.map((cat) => (
-            <button
+            <Link
               key={cat.id}
+              href={`/categories/${cat.slug}`}
               className={s.cat_row}
-              onClick={() => handleCategoryClick(cat.slug)}
+              onClick={onClose}
             >
               <div className={s.cat_icon}>
                 {CATEGORY_ICONS[cat.slug] || <DefaultIcon />}
@@ -110,7 +98,7 @@ export default function CategoriesDropdown({ categories, onClose }) {
                   strokeLinejoin="round"
                 />
               </svg>
-            </button>
+            </Link>
           ))}
 
           {categories.length === 0 && (

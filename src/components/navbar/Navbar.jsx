@@ -30,6 +30,8 @@ export default function Navbar() {
   const searchRef   = useRef(null)
   const inputRef    = useRef(null)
   const catRef      = useRef(null)
+  const catButton   = useRef(null)
+  const menuButton  = useRef(null)
   const closeTimer  = useRef(null)
 
   const { categories } = useCategories()
@@ -79,6 +81,20 @@ export default function Navbar() {
     setCatOpen(false)
   }, [])
 
+  // Escape closes whichever menu is open and returns focus to its button
+  useEffect(() => {
+    if (!catOpen && !mobileOpen) return
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return
+      if (catOpen) catButton.current?.focus()
+      if (mobileOpen) menuButton.current?.focus()
+      setCatOpen(false)
+      setMobileOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [catOpen, mobileOpen])
+
   // Search submit
   const onSearchSubmit = (e) => {
     e.preventDefault()
@@ -121,7 +137,7 @@ export default function Navbar() {
           <Link href="/" className={s.navbar_logo}>
             <Image 
               src="/logo.png" 
-              alt="The Maker" 
+              alt="" 
               width={40} 
               height={40} 
               className={s.logo_image} 
@@ -154,12 +170,17 @@ export default function Navbar() {
               className={s.cat_trigger_wrap}
               onMouseEnter={handleCatMouseEnter}
               onMouseLeave={handleCatMouseLeave}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setCatOpen(false)
+              }}
             >
               <button
+                ref={catButton}
+                type="button"
+                aria-controls={catOpen ? 'categories-menu' : undefined}
                 className={`${s.navbar_link} ${s.cat_trigger} ${catOpen ? s.cat_trigger_open : ''}`}
                 onClick={() => setCatOpen(!catOpen)}
                 aria-expanded={catOpen}
-                aria-haspopup="true"
               >
                 Categories
                 <motion.svg
@@ -184,6 +205,7 @@ export default function Navbar() {
                 {catOpen && (
                   <motion.div
                     key="cat-dropdown"
+                    id="categories-menu"
                     initial={{ opacity: 0, y: 10, x: '-50%' }}
                     animate={{ opacity: 1, y: 0, x: '-50%' }}
                     exit={{ opacity: 0, y: 10, x: '-50%' }}
@@ -232,6 +254,12 @@ export default function Navbar() {
               <form onSubmit={onSearchSubmit} className={s.search_form}>
                 <button
                   type="submit"
+                  onClick={(e) => {
+                    if (scrolled && !searchFocused) {
+                      e.preventDefault()
+                      setSearchFocused(true)
+                    }
+                  }}
                   className={s.search_icon_btn}
                   aria-label="Search"
                 >
@@ -241,11 +269,14 @@ export default function Navbar() {
                   </svg>
                 </button>
 
+                <label htmlFor="nav-search" className="visually_hidden">Search products</label>
                 <AnimatePresence>
                   {(!scrolled || searchFocused) && (
                     <motion.input
                       ref={inputRef}
                       key="search-input"
+                      id="nav-search"
+                      autoFocus={scrolled}
                       initial={{ width: 0, opacity: 0 }}
                       animate={{ width: 160, opacity: 1 }}
                       exit={{ width: 0, opacity: 0 }}
@@ -294,6 +325,10 @@ export default function Navbar() {
 
             {/* Hamburger */}
             <button
+              ref={menuButton}
+              type="button"
+              aria-expanded={mobileOpen}
+              aria-controls={mobileOpen ? 'mobile-menu' : undefined}
               className={s.mobile_menu_btn}
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle menu"
@@ -337,6 +372,7 @@ export default function Navbar() {
         {mobileOpen && (
           <motion.div
             key="mobile-menu"
+            id="mobile-menu"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -349,7 +385,9 @@ export default function Navbar() {
                 <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.5"/>
                 <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
+              <label htmlFor="mobile-search" className="visually_hidden">Search products</label>
               <input
+                id="mobile-search"
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -405,6 +443,7 @@ export default function Navbar() {
                 <button
                   className={`${s.mobile_nav_link} ${s.mobile_cat_trigger}`}
                   onClick={() => setMobileCatOpen(!mobileCatOpen)}
+                  aria-expanded={mobileCatOpen}
                 >
                   Categories
                   <motion.svg
@@ -428,13 +467,11 @@ export default function Navbar() {
                       style={{ overflow: 'hidden' }}
                     >
                       {categories.map((cat) => (
-                        <button
+                        <Link
                           key={cat.id}
+                          href={`/categories/${cat.slug}`}
                           className={s.mobile_cat_item}
-                          onClick={() => {
-                            setMobileOpen(false)
-                            router.push(`/products?category=${cat.slug}`)
-                          }}
+                          onClick={() => setMobileOpen(false)}
                         >
                           <div className={s.mobile_cat_icon_wrap}>
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
@@ -453,19 +490,17 @@ export default function Navbar() {
                           <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
                             <path d="M6 4l4 4-4 4" stroke="#007677" strokeWidth="1.3" strokeLinecap="round"/>
                           </svg>
-                        </button>
+                        </Link>
                       ))}
 
                       {/* View all */}
-                      <button
+                      <Link
+                        href="/products"
                         className={s.mobile_cat_view_all}
-                        onClick={() => {
-                          setMobileOpen(false)
-                          router.push('/products')
-                        }}
+                        onClick={() => setMobileOpen(false)}
                       >
-                        View all products →
-                      </button>
+                        View all products <span aria-hidden="true">→</span>
+                      </Link>
                     </motion.div>
                   )}
                 </AnimatePresence>

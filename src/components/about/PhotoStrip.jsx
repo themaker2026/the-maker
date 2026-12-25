@@ -2,9 +2,9 @@ import Image from 'next/image'
 import s from './About.module.css'
 
 const SLOTS = [
-  { label: 'Workshop interior', image: '/WorkShopInterior.webp' },
-  { label: 'Artisan at work', image: '/ArtisanAtWork.webp' },
-  { label: 'Finished products', image: '/FinishedProducts.webp' },
+  { label: 'Workshop interior', alt: 'Brass workshop interior with craftsmen at their benches', image: '/WorkShopInterior.webp' },
+  { label: 'Artisan at work', alt: 'Craftsman polishing a brass piece on a buffing wheel', image: '/ArtisanAtWork.webp' },
+  { label: 'Finished products', alt: 'Finished brass bells and key rings beside The Maker packaging', image: '/FinishedProducts.webp' },
 ]
 
 export default function PhotoStrip() {
@@ -15,7 +15,7 @@ export default function PhotoStrip() {
           <div key={slot.label} className={s.strip_slot} style={{ position: 'relative' }}>
             <Image
               src={slot.image}
-              alt={slot.label}
+              alt={slot.alt}
               fill
               sizes="(max-width: 900px) 100vw, 33vw"
               style={{ objectFit: 'cover' }}

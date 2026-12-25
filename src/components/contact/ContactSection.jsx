@@ -244,12 +244,13 @@ export default function ContactSection({ productName }) {
                   {/* Name + Email */}
                   <motion.div className={s.form_row} variants={fadeUp}>
                     <div className={s.field}>
-                      <label className={s.field_label}>
+                      <label htmlFor="contact-name" className={s.field_label}>
                         Full Name
                         <span className={s.required}>*</span>
                       </label>
                       <input
                         type="text"
+                        id="contact-name"
                         name="name"
                         maxLength={100}
                         className={s.field_input}
@@ -261,12 +262,13 @@ export default function ContactSection({ productName }) {
                       />
                     </div>
                     <div className={s.field}>
-                      <label className={s.field_label}>
+                      <label htmlFor="contact-email" className={s.field_label}>
                         Email Address
                         <span className={s.required}>*</span>
                       </label>
                       <input
                         type="email"
+                        id="contact-email"
                         name="email"
                         maxLength={254}
                         className={s.field_input}
@@ -282,9 +284,10 @@ export default function ContactSection({ productName }) {
                   {/* Phone + Country */}
                   <motion.div className={s.form_row} variants={fadeUp}>
                     <div className={s.field}>
-                      <label className={s.field_label}>Phone Number</label>
+                      <label htmlFor="contact-phone" className={s.field_label}>Phone Number</label>
                       <input
                         type="tel"
+                        id="contact-phone"
                         name="phone"
                         maxLength={40}
                         className={s.field_input}
@@ -295,9 +298,10 @@ export default function ContactSection({ productName }) {
                       />
                     </div>
                     <div className={s.field}>
-                      <label className={s.field_label}>Country</label>
+                      <label htmlFor="contact-country" className={s.field_label}>Country</label>
                       <input
                         type="text"
+                        id="contact-country"
                         name="country"
                         maxLength={60}
                         className={s.field_input}
@@ -311,9 +315,10 @@ export default function ContactSection({ productName }) {
 
                   {/* Product Interest */}
                   <motion.div className={s.field} variants={fadeUp}>
-                    <label className={s.field_label}>Product Interest</label>
+                    <label htmlFor="contact-product_interest" className={s.field_label}>Product Interest</label>
                     <input
                       type="text"
+                      id="contact-product_interest"
                       name="product_interest"
                       maxLength={200}
                       className={s.field_input}
@@ -331,11 +336,12 @@ export default function ContactSection({ productName }) {
 
                   {/* Company */}
                   <motion.div className={s.field} variants={fadeUp}>
-                    <label className={s.field_label}>
+                    <label htmlFor="contact-company" className={s.field_label}>
                       Company / Business Name
                     </label>
                     <input
                       type="text"
+                      id="contact-company"
                       name="company"
                       maxLength={150}
                       className={s.field_input}
@@ -348,11 +354,12 @@ export default function ContactSection({ productName }) {
 
                   {/* Message */}
                   <motion.div className={s.field} variants={fadeUp}>
-                    <label className={s.field_label}>
+                    <label htmlFor="contact-message" className={s.field_label}>
                       Message
                       <span className={s.required}>*</span>
                     </label>
                     <textarea
+                      id="contact-message"
                       name="message"
                       maxLength={5000}
                       className={`${s.field_input} ${s.field_textarea}`}

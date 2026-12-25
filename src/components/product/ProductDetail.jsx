@@ -5,6 +5,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import ProductCard from '@/components/products/ProductCard'
+import Breadcrumbs from '@/components/Breadcrumbs'
+import QuickEnquiry from './QuickEnquiry'
 import s from './Product.module.css'
 
 const TRUST_ITEMS = [
@@ -20,6 +22,8 @@ const SPEC_FIELDS = [
   { label: 'Origin',     key: null, value: 'Moradabad, India' },
   { label: 'Dimensions', key: 'dimensions' },
   { label: 'MOQ',        key: 'moq', suffix: ' pcs' },
+  { label: 'Packaging',  key: 'packaging' },
+  { label: 'Lead time',  key: 'lead_time' },
 ]
 
 export default function ProductDetail({ product, related }) {
@@ -78,24 +82,13 @@ export default function ProductDetail({ product, related }) {
     <div className={s.page}>
 
       {/* ── Breadcrumb ── */}
-      <nav className={s.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/" className={s.breadcrumb_link}>Home</Link>
-        <span className={s.breadcrumb_sep}>/</span>
-        <Link href="/products" className={s.breadcrumb_link}>Products</Link>
-        {categoryName && (
-          <>
-            <span className={s.breadcrumb_sep}>/</span>
-            <Link
-              href={`/products?category=${categorySlug}`}
-              className={s.breadcrumb_link}
-            >
-              {categoryName}
-            </Link>
-          </>
-        )}
-        <span className={s.breadcrumb_sep}>/</span>
-        <span className={s.breadcrumb_current}>{product.name}</span>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { name: 'Products', href: '/products' },
+          ...(categoryName ? [{ name: categoryName, href: `/categories/${categorySlug}` }] : []),
+          { name: product.name, href: `/products/${product.slug}` },
+        ]}
+      />
 
       {/* ── Main grid ── */}
       <div className={s.main}>
@@ -164,7 +157,7 @@ export default function ProductDetail({ product, related }) {
           {/* Category tag */}
           {categoryName && (
             <Link
-              href={`/products?category=${categorySlug}`}
+              href={`/categories/${categorySlug}`}
               className={s.category_tag}
             >
               {categoryName}
@@ -188,17 +181,12 @@ export default function ProductDetail({ product, related }) {
             <p className={s.specs_title}>Product Details</p>
             <div className={s.specs_grid}>
               {SPEC_FIELDS.map((field) => {
-                const val = field.key
-                  ? product[field.key]
-                  : field.value
+                const val = field.key ? product[field.key] : field.value
+                if (!val) return null
                 return (
                   <div key={field.label} className={s.spec_item}>
                     <p className={s.spec_label}>{field.label}</p>
-                    <p className={`${s.spec_value} ${!val ? s.spec_value_empty : ''}`}>
-                      {val
-                        ? `${val}${field.suffix || ''}`
-                        : '—'}
-                    </p>
+                    <p className={s.spec_value}>{`${val}${field.suffix || ''}`}</p>
                   </div>
                 )
               })}
@@ -233,6 +221,11 @@ export default function ProductDetail({ product, related }) {
               WhatsApp
             </a>
           </div>
+
+          <p style={{ fontSize: 13, display: 'flex', gap: 16, flexWrap: 'wrap', textDecoration: 'underline' }}>
+            <Link href={`/contact?name=${encodeURIComponent(product.name)}&request=bulk`}>Get a bulk order quote</Link>
+            <Link href={`/contact?name=${encodeURIComponent(product.name)}&request=sample`}>Request a sample</Link>
+          </p>
 
           {/* Trust signals */}
           <div className={s.trust_row}>
@@ -281,6 +274,8 @@ export default function ProductDetail({ product, related }) {
         </motion.div>
       </div>
 
+      <QuickEnquiry key={product.id} productName={product.name} />
+
       {/* ── Related products ── */}
       {related.length > 0 && (
         <div className={s.related}>
@@ -289,10 +284,10 @@ export default function ProductDetail({ product, related }) {
               {categoryName ? `More from ${categoryName}` : 'Related Products'}
             </h2>
             <Link
-              href={categorySlug ? `/products?category=${categorySlug}` : '/products'}
+              href={categorySlug ? `/categories/${categorySlug}` : '/products'}
               className={s.related_link}
             >
-              View all →
+              View all <span aria-hidden="true">→</span>
             </Link>
           </div>
           <div className={s.related_grid}>

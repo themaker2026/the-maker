@@ -95,7 +95,7 @@ export default function SearchDropdown({ suggestions, query, onSelect }) {
                 {item.image ? (
                   <Image
                     src={item.image}
-                    alt={item.name}
+                    alt=""
                     width={28}
                     height={28}
                     style={{ objectFit: "cover", borderRadius: "4px" }}

@@ -61,7 +61,7 @@ export function useSearch() {
               id: cat.id,
               name: cat.name,
               slug: cat.slug,
-              href: `/products?category=${cat.slug}`,
+              href: `/categories/${cat.slug}`,
             });
           });
         }

@@ -2,25 +2,11 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import s from './ProductCard.module.css'
 
 export default function ProductCard({ product, eager = false }) {
-  const router = useRouter()
-
-  const handleEnquire = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    router.push(
-      `/contact?product=${product.slug}&name=${encodeURIComponent(product.name)}`
-    )
-  }
-
   return (
-    <Link
-      href={`/products/${product.slug}`}
-      className={s.card}
-    >
+    <div className={s.card}>
       {/* Image */}
       <div className={s.image_wrap}>
         {product.images?.[0] ? (
@@ -52,17 +38,20 @@ export default function ProductCard({ product, eager = false }) {
 
       {/* Body */}
       <div className={s.body}>
-        <h3 className={s.name}>{product.name}</h3>
+        <h3 className={s.name}>
+          {/* Stretched over the whole card, so it stays clickable */}
+          <Link href={`/products/${product.slug}`} className={s.card_link}>{product.name}</Link>
+        </h3>
         {product.category_name && (
           <span className={s.tag}>{product.category_name}</span>
         )}
-        <button
+        <Link
+          href={`/contact?product=${product.slug}&name=${encodeURIComponent(product.name)}`}
           className={s.enquire_btn}
-          onClick={handleEnquire}
         >
           Enquire
-        </button>
+        </Link>
       </div>
-    </Link>
+    </div>
   )
 }

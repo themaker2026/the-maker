@@ -13,18 +13,16 @@ export const generateStaticParams = () => []
 const getProduct = cache(async (slug) => {
   const { data, error } = await createPublicClient()
     .from('products')
-    .select(`
-      id, name, slug, description,
-      images, material, finish,
-      dimensions, weight, moq,
-      category_id, is_active,
-      categories ( id, name, slug )
-    `)
+    // All columns, so optional details appear once their columns exist
+    .select('*, categories ( id, name, slug )')
     .eq('slug', slug)
     .maybeSingle()
 
   if (error) throw error
-  return data?.is_active ? data : null
+  if (!data?.is_active) return null
+
+  const { fts, ...product } = data // search index, not needed by the page
+  return product
 })
 
 const fallbackDescription = (name) =>

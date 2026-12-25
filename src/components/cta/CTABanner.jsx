@@ -40,15 +40,15 @@ export default function CTABanner() {
 
         {/* Headline */}
         <motion.h2 className={s.headline} variants={fadeUp}>
-          Let&apos;s Build Something
+          Let&apos;s Build Something{' '}
           <span className={s.headline_italic}>Together.</span>
         </motion.h2>
 
         {/* Body */}
         <motion.p className={s.body} variants={fadeUp}>
-          Whether you&apos;re sourcing for the first time or looking for a
-          long-term supply partner — tell us what you need and we&apos;ll
-          get back to you within 24 hours.
+          Whether you&apos;re sourcing for the first time or seeking a
+          long-term partner, tell us what you need and we&apos;ll respond
+          within 24 hours.
         </motion.p>
 
         {/* Actions */}

@@ -38,7 +38,8 @@ export default function StoryTeaser() {
           <div className={s.photo_wrap}>
             <Image
               src="/HomeWorkShop.webp"
-              alt="Brass handicraft workshop in Moradabad India — The Maker"              fill
+              alt="Craftsmen polishing and assembling brass pieces in a workshop lined with shelves of brassware"
+              fill
               sizes="(max-width: 900px) 100vw, 50vw"
               style={{ objectFit: 'cover' }}
             />
@@ -59,7 +60,7 @@ export default function StoryTeaser() {
           </motion.div>
 
           <motion.h2 className={s.headline} variants={fadeUp}>
-            Made in India.
+            Made in India,{' '}
             <span className={s.headline_italic}>Sold to the World.</span>
           </motion.h2>
 

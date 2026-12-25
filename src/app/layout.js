@@ -5,6 +5,7 @@ import Footer from '@/components/footer/Footer'
 import Analytics from '@/components/analytics/Analytics'
 import WhatsAppButton from '@/components/analytics/WhatsAppButton'
 import { SITE_URL } from '@/lib/site'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, pageMetadata } from '@/lib/seo'
 
 const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
@@ -13,14 +14,16 @@ const playfairDisplay = Playfair_Display({
   variable: '--font-playfair-display',
 })
 
+// Social defaults for pages without their own (such as "not found")
+const social = pageMetadata({ description: DEFAULT_DESCRIPTION, path: '/' })
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'The Maker — Premium Brass Handicrafts from Moradabad',
+    default: DEFAULT_TITLE,
     template: '%s — The Maker',
   },
-  description:
-    'Export-quality handcrafted brass bells, key rings, and decorative items from Moradabad, India. Trusted by wholesale buyers in 30+ countries.',
+  description: DEFAULT_DESCRIPTION,
   keywords: [
     'brass handicrafts export',
     'brass bells manufacturer India',
@@ -33,29 +36,8 @@ export const metadata = {
   ],
   authors: [{ name: 'Arham', url: 'https://github.com/Arham2004m' }],
   creator: 'Arham',
-  openGraph: {
-    type: 'website',
-    locale: 'en_IN',
-    siteName: 'The Maker',
-    title: 'The Maker — Premium Brass Handicrafts from Moradabad',
-    description:
-      'Export-quality handcrafted brass bells, key rings, and decorative items from Moradabad, India.',
-    images: [
-      {
-        url: '/NewHomeBell.webp',
-        width: 1200,
-        height: 630,
-        alt: 'The Maker — Premium Brass Handicrafts',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'The Maker — Premium Brass Handicrafts from Moradabad',
-    description:
-      'Export-quality handcrafted brass from Moradabad, India.',
-    images: ['/NewHomeBell.webp'],
-  },
+  openGraph: { ...social.openGraph, url: undefined },
+  twitter: social.twitter,
   robots: {
     index: true,
     follow: true,
@@ -72,8 +54,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={playfairDisplay.variable}>
       <body className={playfairDisplay.className}>
+        <a href="#main-content" className="skip_link">Skip to main content</a>
         <Navbar />
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
         <WhatsAppButton />
         <Analytics />

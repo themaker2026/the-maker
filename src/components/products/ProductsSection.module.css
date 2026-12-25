@@ -1,3 +1,8 @@
+/* Phone-only button; the media query below shows it */
+.cat_cta_full {
+    display: none;
+}
+
 .section {
     padding: 96px 0 80px;
     background: var(--color-bg);

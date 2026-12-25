@@ -30,7 +30,7 @@ const FEATURES = [
   },
   {
     id: 'moq',
-    title: 'Flexible MOQ & Custom Orders',
+    title: 'Flexible MOQ and Custom Orders',
     body: 'Low minimum order quantities with full customisation available — finishes, packaging, and engravings tailored to your market.',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -137,7 +137,7 @@ export default function WhyUs() {
           </motion.div>
 
           <motion.h2 className={s.headline} variants={fadeUp}>
-            Why Buyers
+            Why Buyers{' '}
             <span className={s.headline_italic}>Trust The Maker.</span>
           </motion.h2>
 
@@ -148,7 +148,7 @@ export default function WhyUs() {
 
           <motion.div variants={fadeUp}>
             <Link href="/contact" className={s.cta}>
-              Start an Enquiry
+              Start Your Enquiry
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
                 <path
                   d="M3 8h10M9 4l4 4-4 4"
@@ -159,6 +159,7 @@ export default function WhyUs() {
                 />
               </svg>
             </Link>
+            <p style={{ fontSize: 13, marginTop: 10 }}>We respond within 24 hours.</p>
           </motion.div>
         </motion.div>
 

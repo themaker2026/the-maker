@@ -10,6 +10,8 @@ import ProductCard from './ProductCard'
 import s from './Products.module.css'
 
 const productsUrl = (category, query) => {
+  if (category && !query) return `/categories/${category}`
+
   const params = new URLSearchParams()
   if (category) params.set('category', category)
   if (query) params.set('q', query)
@@ -63,6 +65,7 @@ export default function ProductsCatalogue({
   return (
     <section className={s.catalogue}>
       <div className={s.catalogue_inner}>
+        <h2 className="visually_hidden">Products</h2>
 
         {/* Search banner */}
         <AnimatePresence>
@@ -92,7 +95,7 @@ export default function ProductsCatalogue({
 
         {/* Filter bar */}
         <div className={s.filter_bar}>
-          <div className={s.filter_hint_mobile}>&larr; swipe to filter &rarr;</div>
+          <div className={s.filter_hint_mobile}><span aria-hidden="true">&larr; </span>swipe to filter<span aria-hidden="true"> &rarr;</span></div>
           <div className={s.filter_bar_inner}>
             <div className={s.filter_pills}>
               {pills.map((cat) => {

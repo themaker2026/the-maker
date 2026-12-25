@@ -6,17 +6,13 @@ import StoryTeaser from '@/components/story/StoryTeaser'
 import CTABanner from '@/components/cta/CTABanner'
 import { createPublicClient } from '@/lib/supabase/public'
 import { withCategoryName } from '@/lib/products'
-import { jsonLd, pageMetadata } from '@/lib/seo'
+import { DEFAULT_DESCRIPTION, jsonLd, pageMetadata } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site'
 
 // Rebuilt at most once a minute, so dashboard changes show up without a deploy
 export const revalidate = 60
 
-export const metadata = pageMetadata({
-  description:
-    'Export-quality handcrafted brass bells, key rings, and decorative items from Moradabad, India. Trusted by wholesale buyers in 30+ countries.',
-  path: '/',
-})
+export const metadata = pageMetadata({ description: DEFAULT_DESCRIPTION, path: '/' })
 
 async function getShowcase() {
   const supabase = createPublicClient()
