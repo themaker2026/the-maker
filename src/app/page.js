@@ -3,6 +3,7 @@ import BellBrandSection from '@/components/hero/BellBrandSection'
 import ProductsSection from '@/components/products/ProductsSection'
 import WhyUs from '@/components/why/WhyUs'
 import StoryTeaser from '@/components/story/StoryTeaser'
+import ContactSection from '@/components/contact/ContactSection'
 import CTABanner from '@/components/cta/CTABanner'
 import { createPublicClient } from '@/lib/supabase/public'
 import { withCategoryName } from '@/lib/products'
@@ -78,6 +79,7 @@ export default async function HomePage() {
       <ProductsSection products={products} counts={counts} />
       <WhyUs />
       <StoryTeaser />
+      <ContactSection embedded />
       <CTABanner />
     </>
   )

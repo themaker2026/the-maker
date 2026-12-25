@@ -67,7 +67,10 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
 }
 
-export default function ContactSection({ productName }) {
+// embedded: used further down another page, under its own section heading
+export default function ContactSection({ productName, embedded = false }) {
+  const Title = embedded ? 'h3' : 'h2'
+  const MotionTitle = embedded ? motion.h3 : motion.h2
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -120,12 +123,27 @@ export default function ContactSection({ productName }) {
   const isLoading = status === 'loading'
 
   return (
-    <section className={s.section}>
+    <section
+      className={embedded ? `${s.section} ${s.embedded}` : s.section}
+      aria-labelledby={embedded ? 'home-enquiry' : undefined}
+    >
+      {embedded && (
+        <div className={s.lead}>
+          <p className={s.lead_eyebrow}>Get a Quote</p>
+          <h2 id="home-enquiry" className={s.lead_title}>
+            Brass Handicraft Enquiries, <em>Wholesale &amp; Export.</em>
+          </h2>
+          <p className={s.lead_text}>
+            Tell us which brass bells, key rings or handicrafts you need from Moradabad,
+            and we&apos;ll respond within 24 hours.
+          </p>
+        </div>
+      )}
       <div className={s.inner}>
 
         {/* ── Info Panel ── */}
         <div className={s.info_panel}>
-          <h2 className={s.info_title}>Contact Information</h2>
+          <Title className={s.info_title}>{embedded ? 'Contact Our Moradabad Team' : 'Contact Information'}</Title>
 
           {CONTACT_ITEMS.map((item) => (
             <div key={item.label} className={s.contact_item}>
@@ -202,7 +220,7 @@ export default function ContactSection({ productName }) {
                     />
                   </svg>
                 </div>
-                <h2 className={s.success_title}>Message Sent!</h2>
+                <Title className={s.success_title}>Message Sent!</Title>
                 <p className={s.success_body}>
                   Thank you for reaching out. We&apos;ve received your message
                   and will get back to you within 24 hours.
@@ -211,9 +229,11 @@ export default function ContactSection({ productName }) {
                   <Link href="/products" className={s.success_btn_primary}>
                     Browse Products
                   </Link>
-                  <Link href="/" className={s.success_btn_secondary}>
-                    Back to Home
-                  </Link>
+                  {!embedded && (
+                    <Link href="/" className={s.success_btn_secondary}>
+                      Back to Home
+                    </Link>
+                  )}
                 </div>
               </motion.div>
             ) : (
@@ -223,12 +243,12 @@ export default function ContactSection({ productName }) {
                 animate="show"
                 variants={{ show: { transition: { staggerChildren: 0.06 } } }}
               >
-                <motion.h2
+                <MotionTitle
                   className={s.form_title}
                   variants={fadeUp}
                 >
-                  Send us a Message
-                </motion.h2>
+                  {embedded ? 'Request a Wholesale Quote' : 'Send us a Message'}
+                </MotionTitle>
 
                 <form className={s.form} onSubmit={handleSubmit}>
                   <input

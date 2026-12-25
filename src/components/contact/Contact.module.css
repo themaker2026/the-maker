@@ -555,3 +555,60 @@ a.contact_item_value:hover {
     .success_body { font-size: 17px; }
     .success_btn_primary, .success_btn_secondary { font-size: 15px; padding: 14px 28px; }
 }
+/* ── Embedded on the home page ── */
+.embedded { padding: 96px 0; }
+
+.lead {
+    max-width: 760px;
+    margin: 0 auto 56px;
+    padding: 0 32px;
+    text-align: center;
+}
+
+.lead_eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-teal-text);
+}
+
+.lead_eyebrow::before,
+.lead_eyebrow::after {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--color-teal);
+}
+
+.lead_title {
+    font-size: clamp(34px, 4vw, 52px);
+    line-height: 1.15;
+}
+
+.lead_title em { display: block; }
+
+.lead_text {
+    margin-top: 16px;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+/* Both boxes share one top and bottom edge */
+.embedded .inner { align-items: stretch; }
+.embedded .info_panel { position: static; }
+
+@media (max-width: 900px) {
+    .embedded { padding: 64px 0; }
+    .lead { margin-bottom: 32px; padding: 0 20px; }
+    .lead_text { font-size: 15px; }
+    /* The form comes first on phones */
+    .embedded .form_panel { order: -1; }
+    .lead_title { font-size: 31px; text-wrap: balance; }
+    .embedded .form_title, .embedded .info_title { font-size: 20px; }
+}
